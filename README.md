@@ -13,6 +13,10 @@ Web app para lojistas criarem **stories e posts de oferta** em segundos: carrega
 - **Legenda com IA + hashtags** usando os dados do produto e os textos da arte. Funciona sem chave (IA gratuita) e melhora com a chave grátis do Google Gemini.
 - **Login por e-mail** (Supabase) com acesso liberado automaticamente pela **compra aprovada na Kiwify** (webhook) e bloqueado em reembolso/chargeback.
 
+## Página de vendas
+
+A página inicial (`/`) é a página de vendas, com um **teste grátis embutido**: o visitante escolhe o tipo de loja, coloca a foto dele, digita nome e preço, escolhe um dos modelos em alta e baixa o story de teste (com a marquinha "feito com EasyPost"). Preço padrão: **R$ 17,90 vitalício** (mude com `NEXT_PUBLIC_PRECO`). Os botões de compra usam `NEXT_PUBLIC_KIWIFY_CHECKOUT_URL`.
+
 ## Rodar localmente
 
 ```bash
