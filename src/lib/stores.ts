@@ -1,4 +1,5 @@
 import type { Palette } from "./colors";
+import { PRESETS, type Presets } from "./presets";
 import type { ProductData, StoreTypeId } from "./types";
 
 export type Field = {
@@ -21,13 +22,8 @@ export type StoreType = {
   /** itens de detalhe ({detalhes}, um por linha) */
   detailKeys: string[];
   sample: ProductData;
-  phrases: {
-    headlines: string[];
-    badges: string[];
-    ribbons: string[];
-    ctas: string[];
-    lists: string[];
-  };
+  /** prontos do nicho (selos, faixas, títulos, botões, listas, conversas...) */
+  phrases: Presets;
   emojis: string[];
   hashtags: string[];
   /** como a IA deve entender a loja */
@@ -44,8 +40,6 @@ export const COMMERCIAL_FIELDS: Field[] = [
   { key: "parcelas", label: "Parcelas", placeholder: "Ex: 12", type: "number" },
   { key: "semJuros", label: "Sem juros", placeholder: "", type: "toggle" },
 ];
-
-const COMMON_CTAS = ["CHAMA NO DIRECT", "PEÇA PELO WHATSAPP", "LINK NA BIO", "ARRASTA PRA CIMA", "RESERVE O SEU"];
 
 export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
   iphone: {
@@ -76,13 +70,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
       parcelas: "12",
       semJuros: "",
     },
-    phrases: {
-      headlines: ["IPHONE COM\nGARANTIA", "SEMINOVO\nDE VITRINE", "CHEGOU!", "PRONTA\nENTREGA", "O SEU PRÓXIMO\nIPHONE"],
-      badges: ["GARANTIA\n1 ANO", "BATERIA\n100%", "ACEITAMOS\nSEU USADO", "OFERTA\nEXCLUSIVA", "NOTA\nFISCAL"],
-      ribbons: ["PRONTA ENTREGA", "ÚLTIMAS UNIDADES", "SÓ HOJE", "OFERTA RELÂMPAGO", "PEGAMOS SEU IPHONE NA TROCA"],
-      ctas: COMMON_CTAS,
-      lists: ["Bateria 100%\nGarantia de 1 ano\nNota fiscal", "Lacrado\nGarantia Apple\nEnvio para todo Brasil", "128GB\n256GB\n512GB"],
-    },
+    phrases: PRESETS.iphone,
     emojis: ["📱", "🍎", "🔋", "✅", "🔥", "⚡"],
     hashtags: ["iphone", "iphoneseminovo", "iphonenovo", "iphonebarato", "lojadeiphone", "apple", "iphonecomgarantia", "seminovos", "celular", "smartphone"],
     aiContext: "loja especializada em iPhones novos e seminovos, com garantia e parcelamento",
@@ -115,13 +103,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
       parcelas: "10",
       semJuros: "1",
     },
-    phrases: {
-      headlines: ["VERSÃO\nGLOBAL", "CUSTO-BENEFÍCIO\nIMBATÍVEL", "CHEGOU!", "PRONTA\nENTREGA", "XIAOMI COM\nGARANTIA"],
-      badges: ["VERSÃO\nGLOBAL", "GARANTIA\n1 ANO", "OFERTA\nEXCLUSIVA", "LACRADO", "NFC"],
-      ribbons: ["PRONTA ENTREGA", "ÚLTIMAS UNIDADES", "SÓ HOJE", "OFERTA RELÂMPAGO", "ENVIAMOS PARA TODO BRASIL"],
-      ctas: COMMON_CTAS,
-      lists: ["Versão Global\nGarantia de 1 ano\nNota fiscal", "Câmera 200MP\nCarregamento turbo\nTela AMOLED"],
-    },
+    phrases: PRESETS.xiaomi,
     emojis: ["📱", "⚡", "🔥", "✅", "📸", "🔋"],
     hashtags: ["xiaomi", "redmi", "poco", "redminote", "xiaomibrasil", "celularxiaomi", "versaoglobal", "smartphone", "celular", "ofertas"],
     aiContext: "loja especializada em celulares Xiaomi, Redmi e Poco, versão global com garantia",
@@ -154,13 +136,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
       parcelas: "12",
       semJuros: "",
     },
-    phrases: {
-      headlines: ["CHEGOU!", "PRONTA\nENTREGA", "SMARTPHONE\nCOM GARANTIA", "OFERTA DA\nSEMANA", "TROQUE DE\nCELULAR HOJE"],
-      badges: ["OFERTA\nEXCLUSIVA", "GARANTIA\n1 ANO", "ACEITAMOS\nSEU USADO", "LACRADO", "FRETE\nGRÁTIS"],
-      ribbons: ["PRONTA ENTREGA", "ÚLTIMAS UNIDADES", "SÓ HOJE", "OFERTA RELÂMPAGO", "PARCELAMOS NO CARTÃO"],
-      ctas: COMMON_CTAS,
-      lists: ["Novo lacrado\nGarantia de 1 ano\nNota fiscal", "Capinha + película\nde brinde"],
-    },
+    phrases: PRESETS.celulares,
     emojis: ["📱", "🔥", "⚡", "✅", "🎁", "💥"],
     hashtags: ["celular", "smartphone", "celularbarato", "lojadecelular", "samsung", "motorola", "iphone", "xiaomi", "ofertas", "promocao"],
     aiContext: "loja de celulares e smartphones de várias marcas, novos e seminovos",
@@ -193,13 +169,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
       parcelas: "6",
       semJuros: "1",
     },
-    phrases: {
-      headlines: ["SEU CELULAR\nNOVO DE NOVO", "TELA\nQUEBRADA?", "BATERIA\nVICIADA?", "CONSERTO\nNA HORA", "ORÇAMENTO\nSEM COMPROMISSO"],
-      badges: ["ORÇAMENTO\nGRÁTIS", "GARANTIA\n90 DIAS", "PRONTO\nEM 1H", "PEÇAS\nPREMIUM", "LEVA E\nTRAZ"],
-      ribbons: ["CONSERTO NA HORA", "ORÇAMENTO GRÁTIS", "TROCA DE TELA • BATERIA • CONECTOR", "ATENDEMOS TODAS AS MARCAS", "SÓ ESSA SEMANA"],
-      ctas: ["ORÇAMENTO NO WHATSAPP", "CHAMA NO DIRECT", "AGENDE SEU REPARO", "LINK NA BIO"],
-      lists: ["Troca de tela\nTroca de bateria\nConector de carga", "Pronto em 1 hora\n90 dias de garantia\nPeças premium"],
-    },
+    phrases: PRESETS.assistencia,
     emojis: ["🛠️", "🔧", "📱", "🔋", "✅", "⚡"],
     hashtags: ["assistenciatecnica", "conserto", "consertodecelular", "trocadetela", "trocadebateria", "celularquebrado", "assistenciatecnicacelular", "manutencao", "iphone", "reparo"],
     aiContext: "assistência técnica de celulares (troca de tela, bateria, conector, reparos em geral)",
@@ -230,13 +200,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
       parcelas: "3",
       semJuros: "1",
     },
-    phrases: {
-      headlines: ["Look do dia", "NOVA\nCOLEÇÃO", "ACABOU DE\nCHEGAR", "PEÇA\nCORINGA", "ESTOQUE\nLIMITADO"],
-      badges: ["NOVA\nCOLEÇÃO", "P AO GG", "FRETE\nGRÁTIS", "OFERTA\nEXCLUSIVA", "PEÇA\nÚNICA"],
-      ribbons: ["NOVA COLEÇÃO", "ÚLTIMAS PEÇAS", "SÓ HOJE", "PROVA EM CASA", "ENVIAMOS PARA TODO BRASIL"],
-      ctas: ["CHAMA NO DIRECT", "RESERVE A SUA", "PEÇA PELO WHATSAPP", "LINK NA BIO"],
-      lists: ["P • M • G • GG", "Tecido leve\nNão amassa\nVeste bem", "Cores: preto, off-white e verde"],
-    },
+    phrases: PRESETS.roupas,
     emojis: ["👗", "✨", "🛍️", "💖", "🔥", "🌸"],
     hashtags: ["moda", "modafeminina", "lookdodia", "lojaderoupas", "estilo", "tendencia", "novacolecao", "lookinspiration", "fashion", "modaparatodas"],
     aiContext: "loja de roupas e moda (looks, peças, coleções)",
@@ -267,13 +231,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
       parcelas: "6",
       semJuros: "1",
     },
-    phrases: {
-      headlines: ["NOVA\nCOLEÇÃO", "ÓCULOS\nNOVO?", "PROTEÇÃO\nCOM ESTILO", "ARMAÇÃO\n+ LENTES", "ENXERGUE\nMELHOR"],
-      badges: ["EXAME DE\nVISTA GRÁTIS", "LENTES\nUV400", "ARMAÇÃO\n+ LENTES", "OFERTA\nEXCLUSIVA", "100%\nORIGINAL"],
-      ribbons: ["LANÇAMENTO", "ÚLTIMAS UNIDADES", "SÓ HOJE", "LENTES PRONTAS EM 24H", "PARCELE SEM JUROS"],
-      ctas: ["AGENDE SEU EXAME", "CHAMA NO DIRECT", "PEÇA PELO WHATSAPP", "LINK NA BIO"],
-      lists: ["Lentes polarizadas\nProteção UV400\nEstojo de brinde", "Antirreflexo\nFiltro de luz azul\nPronto em 24h"],
-    },
+    phrases: PRESETS.oculos,
     emojis: ["🕶️", "👓", "✨", "☀️", "👀", "🔥"],
     hashtags: ["otica", "oculos", "oculosdesol", "oculosdegrau", "armacao", "lentes", "estilo", "rayban", "oculosfeminino", "oculosmasculino"],
     aiContext: "ótica / loja de óculos de grau e de sol, armações e lentes",
@@ -308,13 +266,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
       parcelas: "10",
       semJuros: "1",
     },
-    phrases: {
-      headlines: ["FRAGRÂNCIA\nDO MÊS", "IMPORTADO\nORIGINAL", "PRESENTE\nPERFEITO", "CHEIRO DE\nSUCESSO", "Seu perfume\nassinatura"],
-      badges: ["100%\nORIGINAL", "IMPORTADO", "DECANT\n10ML", "OFERTA\nEXCLUSIVA", "LACRADO"],
-      ribbons: ["100% ORIGINAL", "ÚLTIMAS UNIDADES", "SÓ HOJE", "PRESENTE PERFEITO", "ENVIAMOS PARA TODO BRASIL"],
-      ctas: ["CHAMA NO DIRECT", "PEÇA PELO WHATSAPP", "GARANTA O SEU", "LINK NA BIO"],
-      lists: ["100ml\nEau de Parfum\nLacrado", "Saída: bergamota\nCorpo: pimenta\nFundo: âmbar"],
-    },
+    phrases: PRESETS.perfumes,
     emojis: ["🌸", "✨", "💐", "🖤", "🎁", "💫"],
     hashtags: ["perfume", "perfumes", "perfumesimportados", "perfumaria", "perfumeoriginal", "fragrancia", "perfumemasculino", "perfumefeminino", "decant", "cheirinho"],
     aiContext: "perfumaria de perfumes importados e originais (também decants)",

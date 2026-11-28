@@ -6,22 +6,28 @@ import { loadImage } from "@/lib/colors";
 
 export type PngAsset = { id: string; src: string; w: number; h: number };
 
+/** até 6 fotos (colagem) */
+export const MAX_PHOTOS = 6;
+
 type AssetsState = {
   ready: boolean;
-  photoSrc: string | null;
+  /** fotos da arte (posição 0 = foto principal) */
+  photos: (string | null)[];
+  photoImgs: (HTMLImageElement | null)[];
   logoSrc: string | null;
   pngs: PngAsset[];
-  photoImg: HTMLImageElement | null;
   logoImg: HTMLImageElement | null;
   pngImgs: Record<string, HTMLImageElement>;
   init: () => Promise<void>;
-  setPhoto: (src: string | null) => Promise<void>;
+  setPhotoAt: (i: number, src: string | null) => Promise<void>;
   setLogo: (src: string | null) => Promise<void>;
   addPng: (a: PngAsset) => Promise<void>;
   removePng: (id: string) => Promise<void>;
 };
 
-async function safeLoad(src: string | null) {
+const photoKey = (i: number) => (i === 0 ? "ep:photo" : `ep:photo:${i}`);
+
+async function safeLoad(src: string | null | undefined) {
   if (!src) return null;
   try {
     return await loadImage(src);
@@ -33,38 +39,43 @@ async function safeLoad(src: string | null) {
 /** Fotos, logo e PNGs ficam no IndexedDB do navegador (não pesam no localStorage). */
 export const useAssets = create<AssetsState>()((set, getState) => ({
   ready: false,
-  photoSrc: null,
+  photos: Array(MAX_PHOTOS).fill(null),
+  photoImgs: Array(MAX_PHOTOS).fill(null),
   logoSrc: null,
   pngs: [],
-  photoImg: null,
   logoImg: null,
   pngImgs: {},
   init: async () => {
     if (getState().ready) return;
     try {
-      const [photoSrc, logoSrc, pngs] = await Promise.all([
-        get<string>("ep:photo"),
+      const keys = Array.from({ length: MAX_PHOTOS }, (_, i) => photoKey(i));
+      const [photos, logoSrc, pngs] = await Promise.all([
+        Promise.all(keys.map((k) => get<string>(k).then((v) => v ?? null))),
         get<string>("ep:logo"),
         get<PngAsset[]>("ep:pngs"),
       ]);
-      const [photoImg, logoImg] = await Promise.all([safeLoad(photoSrc ?? null), safeLoad(logoSrc ?? null)]);
+      const [photoImgs, logoImg] = await Promise.all([Promise.all(photos.map(safeLoad)), safeLoad(logoSrc)]);
       const list = pngs ?? [];
       const imgs = await Promise.all(list.map((p) => safeLoad(p.src)));
       const pngImgs: Record<string, HTMLImageElement> = {};
       list.forEach((p, i) => {
         if (imgs[i]) pngImgs[`png:${p.id}`] = imgs[i]!;
       });
-      set({ photoSrc: photoSrc ?? null, logoSrc: logoSrc ?? null, pngs: list, photoImg, logoImg, pngImgs, ready: true });
+      set({ photos, photoImgs, logoSrc: logoSrc ?? null, pngs: list, logoImg, pngImgs, ready: true });
     } catch {
       set({ ready: true });
     }
   },
-  setPhoto: async (src) => {
-    const photoImg = await safeLoad(src);
-    set({ photoSrc: src, photoImg });
+  setPhotoAt: async (i, src) => {
+    const img = await safeLoad(src);
+    const photos = [...getState().photos];
+    const photoImgs = [...getState().photoImgs];
+    photos[i] = src;
+    photoImgs[i] = img;
+    set({ photos, photoImgs });
     try {
-      if (src) await idbSet("ep:photo", src);
-      else await del("ep:photo");
+      if (src) await idbSet(photoKey(i), src);
+      else await del(photoKey(i));
     } catch {}
   },
   setLogo: async (src) => {

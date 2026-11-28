@@ -19,15 +19,16 @@ import {
   Wand2,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Logo, LogoMark } from "@/components/brand/Logo";
 import { Button, IconButton, Segmented } from "@/components/ui";
-import { fileToDataURL } from "@/lib/image";
 import { getTemplate } from "@/lib/templates";
 import { FORMATS, type FormatId } from "@/lib/types";
 import { useAssets } from "@/store/assets";
 import { useEditor } from "@/store/editor";
 import { useSettings } from "@/store/settings";
+import { AiComposeSheet } from "./AiComposeSheet";
+import { CanvasBar } from "./CanvasBar";
 import { canShareFiles, downloadDataURL, fileNameFor, renderDesign, shareDataURLs } from "./exporter";
 import { AddPanel } from "./panels/AddPanel";
 import { CaptionPanel } from "./panels/CaptionPanel";
@@ -56,9 +57,9 @@ export default function Editor() {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("modelos");
   const [exportOpen, setExportOpen] = useState(false);
-  const photoInput = useRef<HTMLInputElement>(null);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const initAssets = useAssets((s) => s.init);
-  const setPhoto = useAssets((s) => s.setPhoto);
   const storeType = useSettings((s) => s.storeType);
   const { store } = useDesignContext();
   const format = useEditor((s) => s.design.format);
@@ -91,13 +92,11 @@ export default function Editor() {
     }
   }, [storeType, templateId, elementsCount, store, applyTemplate, setDesign]);
 
-  const pickPhoto = () => photoInput.current?.click();
-  const onPhoto = async (file?: File) => {
-    if (!file) return;
-    const { src } = await fileToDataURL(file, 2400, "image/jpeg");
-    await setPhoto(src);
-    setDesign({ photo: { src: "idb", zoom: 1, dx: 0, dy: 0 } });
-  };
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 4500);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   if (!storeType) {
     return (
@@ -109,8 +108,6 @@ export default function Editor() {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      <input ref={photoInput} type="file" accept="image/*" hidden onChange={(e) => onPhoto(e.target.files?.[0])} />
-
       {/* barra superior */}
       <header className="z-20 flex h-14 shrink-0 items-center gap-2 border-b border-zinc-200/80 bg-white/90 px-2 backdrop-blur sm:px-4">
         <Link href="/app" className="shrink-0">
@@ -143,11 +140,19 @@ export default function Editor() {
       </header>
 
       <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <section className="canvas-bg relative min-h-0 flex-1 p-3 sm:p-6">
-          <EditorCanvas onPickPhoto={pickPhoto} />
+        <section className="canvas-bg relative flex min-h-0 flex-1 flex-col px-3 pb-2 pt-2.5 sm:p-6">
+          <div className="min-h-0 flex-1">
+            <EditorCanvas />
+          </div>
+          <CanvasBar onAi={() => setAiOpen(true)} />
+          {toast && (
+            <div className="pointer-events-none absolute left-1/2 top-3 z-30 w-[min(92%,420px)] -translate-x-1/2 rounded-2xl bg-zinc-900/90 px-4 py-3 text-center text-[13px] font-semibold text-white shadow-xl">
+              {toast}
+            </div>
+          )}
         </section>
 
-        <aside className="flex h-[46dvh] shrink-0 flex-col border-t border-zinc-200 bg-white lg:h-auto lg:w-[420px] lg:border-l lg:border-t-0">
+        <aside className="flex h-[38dvh] shrink-0 flex-col border-t border-zinc-200 bg-white lg:h-auto lg:w-[420px] lg:border-l lg:border-t-0">
           {selectedId ? (
             <div className="min-h-0 flex-1 overflow-y-auto p-4">
               <Inspector />
@@ -174,7 +179,7 @@ export default function Editor() {
                 {tab === "produto" && <ProductPanel />}
                 {tab === "adicionar" && <AddPanel />}
                 {tab === "datas" && <SkinsPanel />}
-                {tab === "foto" && <PhotoPanel onPickPhoto={pickPhoto} />}
+                {tab === "foto" && <PhotoPanel />}
                 {tab === "legenda" && <CaptionPanel />}
               </div>
             </>
@@ -182,6 +187,7 @@ export default function Editor() {
         </aside>
       </main>
 
+      {aiOpen && <AiComposeSheet onClose={() => setAiOpen(false)} onDone={setToast} />}
       {exportOpen && <ExportSheet onClose={() => setExportOpen(false)} onCaption={() => { setExportOpen(false); setTab("legenda"); useEditor.getState().select(null); }} />}
     </div>
   );

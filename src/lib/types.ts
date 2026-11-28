@@ -208,9 +208,16 @@ export type Design = {
     dx: number;
     dy: number;
   };
+  /** colagem: quantas fotos dividem o quadro (1 = foto única) */
+  collage?: CollageCount;
+  /** enquadramento das fotos 2..6 da colagem (índice = posição da foto; 0 usa `photo`) */
+  cells?: (CellView | null)[];
   watermark: boolean;
   elements: El[];
 };
+
+export type CollageCount = 1 | 2 | 3 | 4 | 6;
+export type CellView = { zoom: number; dx: number; dy: number };
 
 export type StoreTypeId = "roupas" | "oculos" | "celulares" | "assistencia" | "iphone" | "xiaomi" | "perfumes";
 

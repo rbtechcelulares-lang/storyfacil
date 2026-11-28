@@ -34,7 +34,7 @@ export function useDesignContext() {
 /** Props estáticas do palco (sem interação) para o formato pedido. */
 export function useStageProps(): Omit<DesignStageProps, "displayWidth" | "format"> {
   const { design, skin, palette, vars, settings } = useDesignContext();
-  const photo = useAssets((s) => s.photoImg);
+  const photos = useAssets((s) => s.photoImgs);
   const logo = useAssets((s) => s.logoImg);
   const images = useAssets((s) => s.pngImgs);
   return {
@@ -42,7 +42,7 @@ export function useStageProps(): Omit<DesignStageProps, "displayWidth" | "format
     skin,
     palette,
     vars,
-    photo,
+    photos,
     logo,
     images,
     watermark: { opacity: settings.watermark.opacity, size: settings.watermark.size, position: settings.watermark.position },

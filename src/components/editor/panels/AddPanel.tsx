@@ -16,7 +16,8 @@ import {
   Trash2,
   Type,
 } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { interp } from "@/lib/vars";
 import { badge, chat, countdown, cta, emoji, headline, image, list, logo, notify, price, ribbon, stock, uid } from "@/lib/elements";
 import { fileToDataURL } from "@/lib/image";
 import { useAssets } from "@/store/assets";
@@ -24,10 +25,24 @@ import { useEditor } from "@/store/editor";
 import { Chip, Section } from "@/components/ui";
 import { useDesignContext } from "../useDesign";
 
+type PresetTab = "selos" | "faixas" | "titulos" | "botoes" | "pagamento" | "listas" | "conversas" | "notificacoes";
+const PRESET_TABS: { id: PresetTab; label: string }[] = [
+  { id: "selos", label: "Selos" },
+  { id: "faixas", label: "Faixas" },
+  { id: "titulos", label: "Títulos" },
+  { id: "botoes", label: "Botões" },
+  { id: "pagamento", label: "Pagamento" },
+  { id: "listas", label: "Listas" },
+  { id: "conversas", label: "Conversas" },
+  { id: "notificacoes", label: "Notificações" },
+];
+
 const GENERAL_EMOJIS = ["🔥", "⚡", "✨", "💥", "✅", "❤️", "⭐", "🎁", "💸", "🚚", "👇", "👉", "😍", "🤩", "📦", "🛒", "💯", "⏰"];
 
 export function AddPanel() {
-  const { store } = useDesignContext();
+  const { store, vars } = useDesignContext();
+  const ph = store.phrases;
+  const [presetTab, setPresetTab] = useState<PresetTab>("selos");
   const addEl = useEditor((s) => s.addEl);
   const pngs = useAssets((s) => s.pngs);
   const addPng = useAssets((s) => s.addPng);
@@ -99,56 +114,92 @@ export function AddPanel() {
         </div>
       </Section>
 
-      <Section title="Frases prontas · títulos">
-        <div className="flex flex-wrap gap-2">
-          {store.phrases.headlines.map((t) => (
-            <Chip key={t} onClick={() => addEl(headline({ text: t, size: 100, style: "gradient" }))}>
-              {t.replace("\n", " ")}
+      <div className="rounded-2xl border border-zinc-200 p-3">
+        <div className="mb-3 flex items-center gap-2">
+          <span className="text-xl">{store.emoji}</span>
+          <div>
+            <div className="text-[14px] font-extrabold text-zinc-900">Prontos do nicho</div>
+            <div className="text-[11px] text-zinc-500">Os mais usados por {store.name.toLowerCase()} · toque para adicionar</div>
+          </div>
+        </div>
+        <div className="no-scrollbar -mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1">
+          {PRESET_TABS.map((t) => (
+            <Chip key={t.id} active={presetTab === t.id} onClick={() => setPresetTab(t.id)} className="h-8 px-3 text-[12px]">
+              {t.label}
             </Chip>
           ))}
         </div>
-      </Section>
-      <Section title="Selos">
         <div className="flex flex-wrap gap-2">
-          {store.phrases.badges.map((t) => (
-            <Chip key={t} onClick={() => addEl(badge({ text: t, shape: "sticker" }))}>
-              {t.replace("\n", " ")}
-            </Chip>
-          ))}
+          {presetTab === "selos" &&
+            ph.badges.map((t) => (
+              <Chip key={t} onClick={() => addEl(badge({ text: t, shape: "sticker" }))}>
+                {t.replace(/\n/g, " ")}
+              </Chip>
+            ))}
+          {presetTab === "faixas" &&
+            ph.ribbons.map((t) => (
+              <Chip key={t} onClick={() => addEl(ribbon({ text: t, style: "gradient" }))}>
+                {t}
+              </Chip>
+            ))}
+          {presetTab === "titulos" &&
+            ph.headlines.map((t) => (
+              <Chip key={t} onClick={() => addEl(headline({ text: t, size: 100, style: "gradient" }))}>
+                {t.replace(/\n/g, " ")}
+              </Chip>
+            ))}
+          {presetTab === "botoes" &&
+            ph.ctas.map((t) => (
+              <Chip
+                key={t}
+                onClick={() =>
+                  addEl(cta({ text: t, style: "gradient", icon: /WHATS|FOTO DO/i.test(t) ? "whatsapp" : /BIO|LINK/i.test(t) ? "link" : /ARRASTA/i.test(t) ? "arrow" : "direct" }))
+                }
+              >
+                {t}
+              </Chip>
+            ))}
+          {presetTab === "pagamento" &&
+            ph.payments.map((t) => (
+              <Chip key={t} onClick={() => addEl(badge({ text: t, shape: "pill", bg: "none" }, { x: 0.5, y: 0.5, scale: 0.9 }))}>
+                {t}
+              </Chip>
+            ))}
+          {presetTab === "listas" &&
+            ph.lists.map((t) => (
+              <Chip key={t} onClick={() => addEl(list({ text: t, style: "glass" }))}>
+                {t.split("\n").join(" · ")}
+              </Chip>
+            ))}
+          {presetTab === "conversas" &&
+            ph.chats.map(([ask, reply]) => (
+              <button
+                key={ask}
+                onClick={() => addEl(chat({ ask, reply }, { x: 0.5, y: 0.5, scale: 0.9 }))}
+                className="w-full rounded-2xl border border-zinc-200 bg-white p-2.5 text-left text-[12px] transition hover:border-pink-300 active:scale-[0.99]"
+              >
+                <span className="inline-block rounded-2xl rounded-bl-md bg-zinc-100 px-2.5 py-1.5 text-zinc-800">{interp(ask, vars)}</span>
+                <span className="mt-1 flex justify-end">
+                  <span className="bg-brand inline-block rounded-2xl rounded-br-md px-2.5 py-1.5 font-semibold text-white">{interp(reply, vars)}</span>
+                </span>
+              </button>
+            ))}
+          {presetTab === "notificacoes" &&
+            ph.notifies.map(([title, text]) => (
+              <button
+                key={title}
+                onClick={() => addEl(notify({ title, text }, { x: 0.5, y: 0.3, scale: 0.9 }))}
+                className="flex w-full items-start gap-2.5 rounded-2xl border border-zinc-200 bg-white p-2.5 text-left transition hover:border-pink-300 active:scale-[0.99]"
+              >
+                <span className="bg-brand mt-0.5 h-8 w-8 shrink-0 rounded-lg" />
+                <span className="min-w-0">
+                  <span className="block truncate text-[12.5px] font-bold text-zinc-900">{interp(title, vars)}</span>
+                  <span className="block text-[11.5px] text-zinc-500">{interp(text, vars)}</span>
+                </span>
+              </button>
+            ))}
         </div>
-      </Section>
-      <Section title="Faixas">
-        <div className="flex flex-wrap gap-2">
-          {store.phrases.ribbons.map((t) => (
-            <Chip key={t} onClick={() => addEl(ribbon({ text: t, style: "gradient" }))}>
-              {t}
-            </Chip>
-          ))}
-        </div>
-      </Section>
-      <Section title="Botões">
-        <div className="flex flex-wrap gap-2">
-          {store.phrases.ctas.map((t) => (
-            <Chip
-              key={t}
-              onClick={() =>
-                addEl(cta({ text: t, style: "gradient", icon: /WHATS/i.test(t) ? "whatsapp" : /BIO|LINK/i.test(t) ? "link" : /ARRASTA/i.test(t) ? "arrow" : "direct" }))
-              }
-            >
-              {t}
-            </Chip>
-          ))}
-        </div>
-      </Section>
-      <Section title="Listas">
-        <div className="flex flex-wrap gap-2">
-          {store.phrases.lists.map((t) => (
-            <Chip key={t} onClick={() => addEl(list({ text: t, style: "glass" }))}>
-              {t.split("\n").join(" · ")}
-            </Chip>
-          ))}
-        </div>
-      </Section>
+      </div>
       <Section title="Emojis">
         <div className="flex flex-wrap gap-1.5">
           {[...store.emojis, ...GENERAL_EMOJIS.filter((e) => !store.emojis.includes(e))].map((e) => (

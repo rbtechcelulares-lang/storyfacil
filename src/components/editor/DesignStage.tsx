@@ -7,7 +7,7 @@ import { solid, withAlpha, type Palette } from "@/lib/colors";
 import { backgroundColors } from "@/lib/palette";
 import { frameFor } from "@/lib/templates";
 import type { Skin } from "@/lib/skins";
-import { FORMATS, type Design, type El, type FormatId } from "@/lib/types";
+import { FORMATS, type CellView, type Design, type El, type FormatId } from "@/lib/types";
 import { displayEl } from "@/lib/vars";
 import { renderEl, type RenderCtx } from "./renderers";
 
@@ -21,7 +21,8 @@ export type DesignStageProps = {
   palette: Palette;
   skin: Skin;
   vars: Record<string, string>;
-  photo: HTMLImageElement | null;
+  /** fotos (posição 0 = principal; demais = colagem) */
+  photos: (HTMLImageElement | null)[];
   logo: HTMLImageElement | null;
   images: Record<string, HTMLImageElement>;
   watermark: WatermarkCfg;
@@ -32,15 +33,15 @@ export type DesignStageProps = {
   fontsKey?: number;
   onSelect?: (id: string | null) => void;
   onElementChange?: (id: string, patch: Partial<El>) => void;
-  onPhotoChange?: (patch: Partial<Design["photo"]>) => void;
+  onCellChange?: (index: number, patch: Partial<CellView>) => void;
   onEditText?: (id: string) => void;
-  onEmptyPhotoClick?: () => void;
+  onEmptyPhotoClick?: (index: number) => void;
 };
 
 const BRAND = "#FF2D6F";
 
 export const DesignStage = forwardRef<Konva.Stage, DesignStageProps>(function DesignStage(props, ref) {
-  const { design, format, palette: p, skin, vars, photo, logo, images, watermark, displayWidth, interactive = false, selectedId } = props;
+  const { design, format, palette: p, skin, vars, photos, logo, images, watermark, displayWidth, interactive = false, selectedId } = props;
   const { w: W, h: H } = FORMATS[format];
   const scale = displayWidth / W;
   const elLayer = useRef<Konva.Layer>(null);
@@ -75,72 +76,32 @@ export const DesignStage = forwardRef<Konva.Stage, DesignStageProps>(function De
   const fw = (fx1 - fx0) * W;
   const fh = (fy1 - fy0) * H;
 
-  let photoNode: React.ReactNode = null;
-  if (photo) {
-    const s = Math.max(fw / photo.width, fh / photo.height) * Math.max(1, design.photo.zoom);
-    const iw = photo.width * s;
-    const ih = photo.height * s;
-    const clampX = (x: number) => Math.min(fx, Math.max(fx + fw - iw, x));
-    const clampY = (y: number) => Math.min(fy, Math.max(fy + fh - ih, y));
-    const x = clampX(fx + fw / 2 - iw / 2 + design.photo.dx * fw);
-    const y = clampY(fy + fh / 2 - ih / 2 + design.photo.dy * fh);
-    photoNode = (
-      <KImage
-        image={photo}
-        x={x}
-        y={y}
-        width={iw}
-        height={ih}
-        draggable={interactive}
-        onDragMove={(e) => {
-          const n = e.target;
-          n.x(clampX(n.x()));
-          n.y(clampY(n.y()));
-        }}
-        onDragEnd={(e) => {
-          const n = e.target;
-          props.onPhotoChange?.({
-            dx: (n.x() + iw / 2 - (fx + fw / 2)) / fw,
-            dy: (n.y() + ih / 2 - (fy + fh / 2)) / fh,
-          });
-        }}
-        onMouseDown={() => props.onSelect?.(null)}
-        onTouchStart={() => props.onSelect?.(null)}
-      />
-    );
-  } else {
-    photoNode = (
-      <Group onClick={props.onEmptyPhotoClick} onTap={props.onEmptyPhotoClick}>
-        <Rect x={fx} y={fy} width={fw} height={fh} fill={withAlpha(p.light, design.layout === "cover" ? 0.04 : 0.14)} />
-        {interactive && (
-          <>
-            <Rect
-              x={fx + 24}
-              y={fy + 24}
-              width={fw - 48}
-              height={fh - 48}
-              stroke={design.layout === "card" ? "#A1A1AA" : withAlpha(p.light, 0.55)}
-              strokeWidth={4}
-              dash={[18, 14]}
-              cornerRadius={28}
-            />
-            <Text
-              x={fx}
-              y={fy + fh / 2 - 60}
-              width={fw}
-              align="center"
-              text={"📷\nToque para adicionar sua foto"}
-              fontFamily="Montserrat"
-              fontStyle="800"
-              fontSize={Math.min(46, fw / 14)}
-              lineHeight={1.4}
-              fill={design.layout === "card" ? "#71717A" : withAlpha(p.light, 0.85)}
-            />
-          </>
-        )}
-      </Group>
-    );
-  }
+  const count = design.collage ?? 1;
+  const cells = collageCells(fx, fy, fw, fh, count, count > 1 ? 12 : 0);
+  const view = (i: number): CellView => (i === 0 ? design.photo : design.cells?.[i] ?? { zoom: 1, dx: 0, dy: 0 });
+
+  const photoNode = (
+    <>
+      {count > 1 && <Rect x={fx} y={fy} width={fw} height={fh} fill="#FFFFFF" listening={false} />}
+      {cells.map((c, i) => (
+        <PhotoCell
+          key={i}
+          img={photos[i] ?? null}
+          cell={c}
+          view={view(i)}
+          index={i}
+          single={count === 1}
+          interactive={interactive}
+          palette={p}
+          dimEmpty={design.layout === "cover" && count === 1}
+          lightFrame={design.layout === "card" || count > 1}
+          onChange={props.onCellChange}
+          onEmpty={props.onEmptyPhotoClick}
+          onTouch={() => props.onSelect?.(null)}
+        />
+      ))}
+    </>
+  );
 
   const radius = 44;
   const clipFunc = (c: Konva.Context) => {
@@ -441,4 +402,134 @@ function archPath(c: Konva.Context, x: number, y: number, w: number, h: number) 
   c.lineTo(x + w, y + h);
   c.lineTo(x, y + h);
   c.lineTo(x, y + r);
+}
+
+type Cell = { x: number; y: number; w: number; h: number };
+
+/** Divide o quadro da foto em 1, 2, 3, 4 ou 6 células (colagem). */
+export function collageCells(x: number, y: number, w: number, h: number, n: number, gap: number): Cell[] {
+  const tall = h >= w * 0.95;
+  const grid = (cols: number, rows: number): Cell[] => {
+    const cw = (w - gap * (cols - 1)) / cols;
+    const ch = (h - gap * (rows - 1)) / rows;
+    const out: Cell[] = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out.push({ x: x + c * (cw + gap), y: y + r * (ch + gap), w: cw, h: ch });
+    return out;
+  };
+  if (n <= 1) return [{ x, y, w, h }];
+  if (n === 2) return tall ? grid(1, 2) : grid(2, 1);
+  if (n === 3) {
+    if (tall) {
+      const th = (h - gap) * 0.56;
+      const bw = (w - gap) / 2;
+      return [
+        { x, y, w, h: th },
+        { x, y: y + th + gap, w: bw, h: h - th - gap },
+        { x: x + bw + gap, y: y + th + gap, w: bw, h: h - th - gap },
+      ];
+    }
+    const lw = (w - gap) * 0.56;
+    const rh = (h - gap) / 2;
+    return [
+      { x, y, w: lw, h },
+      { x: x + lw + gap, y, w: w - lw - gap, h: rh },
+      { x: x + lw + gap, y: y + rh + gap, w: w - lw - gap, h: rh },
+    ];
+  }
+  if (n === 4) return grid(2, 2);
+  return tall ? grid(2, 3) : grid(3, 2);
+}
+
+function PhotoCell({
+  img,
+  cell,
+  view,
+  index,
+  single,
+  interactive,
+  palette: p,
+  dimEmpty,
+  lightFrame,
+  onChange,
+  onEmpty,
+  onTouch,
+}: {
+  img: HTMLImageElement | null;
+  cell: Cell;
+  view: CellView;
+  index: number;
+  single: boolean;
+  interactive: boolean;
+  palette: Palette;
+  dimEmpty: boolean;
+  lightFrame: boolean;
+  onChange?: (index: number, patch: Partial<CellView>) => void;
+  onEmpty?: (index: number) => void;
+  onTouch?: () => void;
+}) {
+  const { x: fx, y: fy, w: fw, h: fh } = cell;
+  if (!img) {
+    const textColor = lightFrame ? "#71717A" : withAlpha(p.light, 0.85);
+    return (
+      <Group onClick={() => onEmpty?.(index)} onTap={() => onEmpty?.(index)}>
+        <Rect x={fx} y={fy} width={fw} height={fh} fill={lightFrame ? "#F1F1F4" : withAlpha(p.light, dimEmpty ? 0.04 : 0.14)} />
+        {interactive && (
+          <>
+            <Rect
+              x={fx + 18}
+              y={fy + 18}
+              width={fw - 36}
+              height={fh - 36}
+              stroke={lightFrame ? "#A1A1AA" : withAlpha(p.light, 0.55)}
+              strokeWidth={4}
+              dash={[18, 14]}
+              cornerRadius={24}
+            />
+            <Text
+              x={fx}
+              y={fy + fh / 2 - (single ? 60 : 44)}
+              width={fw}
+              align="center"
+              text={single ? "📷\nToque para adicionar sua foto" : `＋\nFoto ${index + 1}`}
+              fontFamily="Inter"
+              fontStyle="800"
+              fontSize={single ? Math.min(46, fw / 14) : Math.min(40, fw / 6)}
+              lineHeight={1.4}
+              fill={textColor}
+            />
+          </>
+        )}
+      </Group>
+    );
+  }
+  const s = Math.max(fw / img.width, fh / img.height) * Math.max(1, view.zoom);
+  const iw = img.width * s;
+  const ih = img.height * s;
+  const clampX = (v: number) => Math.min(fx, Math.max(fx + fw - iw, v));
+  const clampY = (v: number) => Math.min(fy, Math.max(fy + fh - ih, v));
+  const x = clampX(fx + fw / 2 - iw / 2 + view.dx * fw);
+  const y = clampY(fy + fh / 2 - ih / 2 + view.dy * fh);
+  return (
+    <Group clipX={fx} clipY={fy} clipWidth={fw} clipHeight={fh}>
+      <KImage
+        image={img}
+        x={x}
+        y={y}
+        width={iw}
+        height={ih}
+        draggable={interactive}
+        onDragMove={(e) => {
+          const n = e.target;
+          n.x(clampX(n.x()));
+          n.y(clampY(n.y()));
+        }}
+        onDragEnd={(e) => {
+          const n = e.target;
+          onChange?.(index, { dx: (n.x() + iw / 2 - (fx + fw / 2)) / fw, dy: (n.y() + ih / 2 - (fy + fh / 2)) / fh });
+        }}
+        onMouseDown={onTouch}
+        onTouchStart={onTouch}
+      />
+    </Group>
+  );
 }

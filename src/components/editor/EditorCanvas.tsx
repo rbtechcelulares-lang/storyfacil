@@ -5,9 +5,10 @@ import { FORMATS } from "@/lib/types";
 import { useAssets } from "@/store/assets";
 import { useEditor } from "@/store/editor";
 import { DesignStage } from "./DesignStage";
+import { choosePhotos } from "./photos";
 import { useFontsReady, useStageProps } from "./useDesign";
 
-export default function EditorCanvas({ onPickPhoto }: { onPickPhoto: () => void }) {
+export default function EditorCanvas() {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const fontsReady = useFontsReady();
@@ -68,9 +69,17 @@ export default function EditorCanvas({ onPickPhoto }: { onPickPhoto: () => void 
             fontsKey={fontsReady ? 1 : 0}
             onSelect={select}
             onElementChange={(id, patch) => updateEl(id, patch)}
-            onPhotoChange={(patch) => setDesign({ photo: { ...stageProps.design.photo, ...patch } })}
+            onCellChange={(i, patch) => {
+              const d = stageProps.design;
+              if (i === 0) setDesign({ photo: { ...d.photo, ...patch } });
+              else {
+                const cells = [...(d.cells ?? [])];
+                cells[i] = { ...(cells[i] ?? { zoom: 1, dx: 0, dy: 0 }), ...patch };
+                setDesign({ cells });
+              }
+            }}
             onEditText={requestEdit}
-            onEmptyPhotoClick={onPickPhoto}
+            onEmptyPhotoClick={(i) => choosePhotos(i)}
           />
         </div>
       ) : (
