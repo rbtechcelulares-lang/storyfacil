@@ -5,7 +5,7 @@ import { persist } from "zustand/middleware";
 import { emoji, slotFor, uid } from "@/lib/elements";
 import { getSkin } from "@/lib/skins";
 import type { StoreType } from "@/lib/stores";
-import type { Template } from "@/lib/templates";
+import { TEMPLATES, type Template } from "@/lib/templates";
 import type { Design, El, FormatId, ProductData, StoreTypeId } from "@/lib/types";
 
 const HISTORY_LIMIT = 60;
@@ -57,6 +57,11 @@ type EditorState = {
   undo: () => void;
   redo: () => void;
 };
+
+/** o modelo anterior era de colagem? (ao sair dele volta para foto única) */
+function getTemplateCollage(id: string) {
+  return TEMPLATES.find((t) => t.id === id)?.collage;
+}
 
 function reposition(elements: El[], format: FormatId): El[] {
   return elements.map((el) => {
@@ -160,6 +165,8 @@ export const useEditor = create<EditorState>()(
             frame: t.frame,
             bg: skin.id === "padrao" ? t.bg : skin.bg === "dark" || t.bg !== "light" ? skin.bg : t.bg,
             shade: t.shade,
+            // modelos de colagem definem quantas fotos; os demais mantêm a escolha do usuário
+            collage: t.collage ?? (d.templateId && getTemplateCollage(d.templateId) ? 1 : d.collage),
             elements: [...els, ...decor],
           });
           set({ selectedId: null });

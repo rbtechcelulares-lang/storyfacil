@@ -34,6 +34,8 @@ export function resolveVars(store: StoreType, product: ProductData, info: StoreI
   v.whatsapp = info.whatsapp ?? "";
   v.cidade = info.city ?? "";
   v.data = skin.id === "padrao" ? "" : skin.seal;
+  v.descontoOff = v.desconto ? `${v.desconto}\nOFF` : "OFERTA\nEXCLUSIVA";
+  v.jurosTxt = product.semJuros ? "SEM JUROS" : "NO CARTÃO";
   return v;
 }
 

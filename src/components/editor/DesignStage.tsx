@@ -12,6 +12,20 @@ import { displayEl } from "@/lib/vars";
 import { renderEl, type RenderCtx } from "./renderers";
 
 Konva.dragDistance = 5;
+Konva.hitOnDragEnabled = true;
+
+type Pinch =
+  | { kind: "el"; id: string; node: Konva.Node; d0: number; a0: number; s0: number; r0: number }
+  | { kind: "photo"; index: number; d0: number; z0: number; z: number };
+
+function fingers(evt: TouchEvent) {
+  const [a, b] = [evt.touches[0], evt.touches[1]];
+  const dx = b.clientX - a.clientX;
+  const dy = b.clientY - a.clientY;
+  return { d: Math.hypot(dx, dy) || 1, ang: (Math.atan2(dy, dx) * 180) / Math.PI, mx: (a.clientX + b.clientX) / 2, my: (a.clientY + b.clientY) / 2 };
+}
+
+const normAngle = (r: number) => ((((r + 180) % 360) + 360) % 360) - 180;
 
 export type WatermarkCfg = { opacity: number; size: number; position: "center" | "corner" | "tile" };
 
@@ -33,7 +47,8 @@ export type DesignStageProps = {
   fontsKey?: number;
   onSelect?: (id: string | null) => void;
   onElementChange?: (id: string, patch: Partial<El>) => void;
-  onCellChange?: (index: number, patch: Partial<CellView>) => void;
+  /** `live` = durante o gesto (não grava no histórico) */
+  onCellChange?: (index: number, patch: Partial<CellView>, live?: boolean) => void;
   onEditText?: (id: string) => void;
   onEmptyPhotoClick?: (index: number) => void;
 };
@@ -46,6 +61,9 @@ export const DesignStage = forwardRef<Konva.Stage, DesignStageProps>(function De
   const scale = displayWidth / W;
   const elLayer = useRef<Konva.Layer>(null);
   const trRef = useRef<Konva.Transformer>(null);
+  const pinch = useRef<Pinch | null>(null);
+  const stageNode = useRef<Konva.Stage | null>(null);
+  const touchedEl = useRef<string | null>(null);
   const [guides, setGuides] = useState<{ v: boolean; h: boolean; dragging: boolean }>({ v: false, h: false, dragging: false });
 
   const bg = backgroundColors(design.layout === "cover" ? "dark" : design.bg, p);
@@ -216,18 +234,111 @@ export const DesignStage = forwardRef<Konva.Stage, DesignStageProps>(function De
   /* ---------- eventos ---------- */
   const deselect = (e: Konva.KonvaEventObject<Event>) => {
     const t = e.target;
-    if (t === t.getStage() || t.getLayer()?.name() === "bg-layer") props.onSelect?.(null);
+    if (t === t.getStage() || t.getLayer()?.name() === "bg-layer") {
+      touchedEl.current = null;
+      props.onSelect?.(null);
+    }
   };
+
+  /* ---------- dois dedos: pinça aumenta/diminui e torcer gira (igual stories/Canva) ---------- */
+  const live = useRef({ selectedId, cells, photos, scale, view, onElementChange: props.onElementChange, onCellChange: props.onCellChange });
+  useEffect(() => {
+    live.current = { selectedId, cells, photos, scale, view, onElementChange: props.onElementChange, onCellChange: props.onCellChange };
+  });
+
+  useEffect(() => {
+    if (!interactive) return;
+    const container = stageNode.current?.container();
+    if (!container) return;
+
+    // o 2º dedo pode cair fora da arte (tela pequena): vale se algum dedo começou nela
+    const start = (evt: TouchEvent) => {
+      if (evt.touches.length !== 2) return;
+      const onArt = Array.from(evt.touches).some((t) => container.contains(t.target as globalThis.Node));
+      if (!onArt) return;
+      const L = live.current;
+      const f = fingers(evt);
+      const id = touchedEl.current ?? L.selectedId ?? null;
+      const node = id ? elLayer.current?.findOne(`#el-${id}`) : null;
+      if (node && id) {
+        evt.preventDefault();
+        if (node.isDragging()) node.stopDrag();
+        node.draggable(false);
+        pinch.current = { kind: "el", id, node, d0: f.d, a0: f.ang, s0: node.scaleX(), r0: node.rotation() };
+        return;
+      }
+      const rect = container.getBoundingClientRect();
+      const px = (f.mx - rect.left) / L.scale;
+      const py = (f.my - rect.top) / L.scale;
+      const idx = L.cells.findIndex((c) => px >= c.x && px <= c.x + c.w && py >= c.y && py <= c.y + c.h);
+      if (idx >= 0 && L.photos[idx]) {
+        evt.preventDefault();
+        stageNode.current?.find("Image").forEach((n) => {
+          if (n.isDragging()) n.stopDrag();
+        });
+        const z0 = L.view(idx).zoom;
+        L.onCellChange?.(idx, { zoom: z0 }); // grava no histórico: desfazer volta para antes do gesto
+        pinch.current = { kind: "photo", index: idx, d0: f.d, z0, z: z0 };
+      }
+    };
+
+    const move = (evt: TouchEvent) => {
+      const pc = pinch.current;
+      if (!pc || evt.touches.length < 2) return;
+      evt.preventDefault();
+      const f = fingers(evt);
+      if (pc.kind === "el") {
+        const sc = Math.max(0.15, Math.min(5, (pc.s0 * f.d) / pc.d0));
+        let r = pc.r0 + normAngle(f.ang - pc.a0);
+        for (const snap of [0, 90, -90, 180, -180]) if (Math.abs(normAngle(r) - snap) < 4) r = snap;
+        pc.node.scaleX(sc);
+        pc.node.scaleY(sc);
+        pc.node.rotation(r);
+        trRef.current?.forceUpdate();
+        pc.node.getLayer()?.batchDraw();
+      } else {
+        pc.z = Math.max(1, Math.min(3, (pc.z0 * f.d) / pc.d0));
+        live.current.onCellChange?.(pc.index, { zoom: pc.z }, true);
+      }
+    };
+
+    const end = (evt: TouchEvent) => {
+      const pc = pinch.current;
+      if (!pc || evt.touches.length >= 2) return;
+      pinch.current = null;
+      if (pc.kind === "el") {
+        pc.node.draggable(true);
+        live.current.onElementChange?.(pc.id, { scale: pc.node.scaleX(), rotation: pc.node.rotation(), moved: true });
+      }
+    };
+
+    document.addEventListener("touchstart", start, { passive: false });
+    document.addEventListener("touchmove", move, { passive: false });
+    document.addEventListener("touchend", end);
+    document.addEventListener("touchcancel", end);
+    return () => {
+      document.removeEventListener("touchstart", start);
+      document.removeEventListener("touchmove", move);
+      document.removeEventListener("touchend", end);
+      document.removeEventListener("touchcancel", end);
+    };
+  }, [interactive]);
 
   return (
     <Stage
-      ref={ref}
+      ref={(st) => {
+        stageNode.current = st;
+        if (typeof ref === "function") ref(st);
+        else if (ref) ref.current = st;
+      }}
       width={displayWidth}
       height={displayWidth * (H / W)}
       scaleX={scale}
       scaleY={scale}
       onMouseDown={deselect}
-      onTouchStart={deselect}
+      onTouchStart={(e) => {
+        if (e.evt.touches.length < 2) deselect(e);
+      }}
       listening={interactive}
     >
       <Layer name="bg-layer" listening={interactive}>
@@ -262,6 +373,7 @@ export const DesignStage = forwardRef<Konva.Stage, DesignStageProps>(function De
             onChange={props.onElementChange}
             onEditText={props.onEditText}
             setGuides={setGuides}
+            onTouched={(id) => (touchedEl.current = id)}
           />
         ))}
         {interactive && (
@@ -316,6 +428,7 @@ function ElementNode({
   onChange,
   onEditText,
   setGuides,
+  onTouched,
 }: {
   el: El;
   ctx: RenderCtx;
@@ -326,6 +439,7 @@ function ElementNode({
   onChange?: (id: string, patch: Partial<El>) => void;
   onEditText?: (id: string) => void;
   setGuides: (g: { v: boolean; h: boolean; dragging: boolean }) => void;
+  onTouched?: (id: string) => void;
 }) {
   const r = useMemo(() => renderEl(el, ctx), [el, ctx]);
   if (r.node === null) return null;
@@ -348,8 +462,12 @@ function ElementNode({
         onSelect?.(el.id);
       }}
       onTouchStart={(e) => {
-        e.cancelBubble = true;
-        onSelect?.(el.id);
+        onTouched?.(el.id);
+        // com 2 dedos o palco cuida do gesto de girar/aumentar
+        if (e.evt.touches.length < 2) {
+          e.cancelBubble = true;
+          onSelect?.(el.id);
+        }
       }}
       onDblClick={() => onEditText?.(el.id)}
       onDblTap={() => onEditText?.(el.id)}

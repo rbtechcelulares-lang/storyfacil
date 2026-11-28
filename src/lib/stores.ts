@@ -75,7 +75,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
     hashtags: ["iphone", "iphoneseminovo", "iphonenovo", "iphonebarato", "lojadeiphone", "apple", "iphonecomgarantia", "seminovos", "celular", "smartphone"],
     aiContext: "loja especializada em iPhones novos e seminovos, com garantia e parcelamento",
     palette: { primary: "#111114", secondary: "#2C2C30", accent: "#2F8CFF", dark: "#0B0B0F", light: "#FFFFFF" },
-    featured: ["tech", "notificacao", "ficha", "seminovo", "conversa", "contagem"],
+    featured: ["tech", "notificacao", "pix", "seminovo", "parcelado", "conversa", "ficha"],
   },
   xiaomi: {
     id: "xiaomi",
@@ -108,7 +108,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
     hashtags: ["xiaomi", "redmi", "poco", "redminote", "xiaomibrasil", "celularxiaomi", "versaoglobal", "smartphone", "celular", "ofertas"],
     aiContext: "loja especializada em celulares Xiaomi, Redmi e Poco, versão global com garantia",
     palette: { primary: "#FF6900", secondary: "#1A1A1A", accent: "#FFD000", dark: "#111111", light: "#FFFFFF" },
-    featured: ["tech", "global", "notificacao", "ficha", "conversa"],
+    featured: ["tech", "global", "pix", "notificacao", "parcelado", "contagem", "ficha"],
   },
   celulares: {
     id: "celulares",
@@ -141,7 +141,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
     hashtags: ["celular", "smartphone", "celularbarato", "lojadecelular", "samsung", "motorola", "iphone", "xiaomi", "ofertas", "promocao"],
     aiContext: "loja de celulares e smartphones de várias marcas, novos e seminovos",
     palette: { primary: "#2563EB", secondary: "#0B1220", accent: "#FACC15", dark: "#0B1220", light: "#FFFFFF" },
-    featured: ["tech", "notificacao", "ficha", "conversa", "contagem"],
+    featured: ["tech", "pix", "notificacao", "parcelado", "conversa", "contagem", "ficha"],
   },
   assistencia: {
     id: "assistencia",
@@ -174,7 +174,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
     hashtags: ["assistenciatecnica", "conserto", "consertodecelular", "trocadetela", "trocadebateria", "celularquebrado", "assistenciatecnicacelular", "manutencao", "iphone", "reparo"],
     aiContext: "assistência técnica de celulares (troca de tela, bateria, conector, reparos em geral)",
     palette: { primary: "#1D4ED8", secondary: "#0F172A", accent: "#22D3EE", dark: "#0B1220", light: "#FFFFFF" },
-    featured: ["servico", "orcamento", "conversa", "tech", "notificacao"],
+    featured: ["servico", "antes", "orcamento", "conversa", "depoimento", "tech"],
   },
   roupas: {
     id: "roupas",
@@ -205,7 +205,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
     hashtags: ["moda", "modafeminina", "lookdodia", "lojaderoupas", "estilo", "tendencia", "novacolecao", "lookinspiration", "fashion", "modaparatodas"],
     aiContext: "loja de roupas e moda (looks, peças, coleções)",
     palette: { primary: "#D6336C", secondary: "#2A1A24", accent: "#FFD6E3", dark: "#1F1A24", light: "#FFFFFF" },
-    featured: ["look", "tech", "conversa", "colecao", "card", "minimal"],
+    featured: ["look", "vitrine3", "colecao4", "tech", "conversa", "depoimento"],
   },
   oculos: {
     id: "oculos",
@@ -236,7 +236,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
     hashtags: ["otica", "oculos", "oculosdesol", "oculosdegrau", "armacao", "lentes", "estilo", "rayban", "oculosfeminino", "oculosmasculino"],
     aiContext: "ótica / loja de óculos de grau e de sol, armações e lentes",
     palette: { primary: "#0F766E", secondary: "#111827", accent: "#FBBF24", dark: "#0B1215", light: "#FFFFFF" },
-    featured: ["oculos", "tech", "colecao", "conversa", "minimal"],
+    featured: ["oculos", "tech", "vitrine3", "clean", "colecao", "conversa"],
   },
   perfumes: {
     id: "perfumes",
@@ -271,7 +271,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
     hashtags: ["perfume", "perfumes", "perfumesimportados", "perfumaria", "perfumeoriginal", "fragrancia", "perfumemasculino", "perfumefeminino", "decant", "cheirinho"],
     aiContext: "perfumaria de perfumes importados e originais (também decants)",
     palette: { primary: "#B08D57", secondary: "#141414", accent: "#F3E5C3", dark: "#141414", light: "#FFFFFF" },
-    featured: ["perfume", "tech", "colecao", "notificacao", "minimal"],
+    featured: ["perfume", "tech", "clean", "notificacao", "depoimento", "colecao"],
   },
 };
 

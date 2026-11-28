@@ -69,13 +69,13 @@ export default function EditorCanvas() {
             fontsKey={fontsReady ? 1 : 0}
             onSelect={select}
             onElementChange={(id, patch) => updateEl(id, patch)}
-            onCellChange={(i, patch) => {
-              const d = stageProps.design;
-              if (i === 0) setDesign({ photo: { ...d.photo, ...patch } });
+            onCellChange={(i, patch, live) => {
+              const d = useEditor.getState().design;
+              if (i === 0) setDesign({ photo: { ...d.photo, ...patch } }, !live);
               else {
                 const cells = [...(d.cells ?? [])];
                 cells[i] = { ...(cells[i] ?? { zoom: 1, dx: 0, dy: 0 }), ...patch };
-                setDesign({ cells });
+                setDesign({ cells }, !live);
               }
             }}
             onEditText={requestEdit}

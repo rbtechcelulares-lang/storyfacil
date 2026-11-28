@@ -1,6 +1,6 @@
 import { at, badge, chat, countdown, cta, headline, list, logo, notify, price, ribbon, stock } from "./elements";
 import type { StoreType } from "./stores";
-import type { BgStyle, El, FormatId, PhotoLayout, Rect, StoreTypeId } from "./types";
+import type { BgStyle, CollageCount, El, FormatId, PhotoLayout, Rect, StoreTypeId } from "./types";
 
 export type Template = {
   id: string;
@@ -11,6 +11,8 @@ export type Template = {
   bg: BgStyle;
   shade: number;
   frame?: Partial<Record<FormatId, Rect>>;
+  /** modelos de colagem já dividem o quadro em várias fotos */
+  collage?: CollageCount;
   build: (s: StoreType) => El[];
 };
 
@@ -175,6 +177,193 @@ export const TEMPLATES: Template[] = [
       price({ style: "glass", label: "" }, at([0.5, 0.34, 0.95], [0.5, 0.31, 0.78])),
       stock({ text: "Últimas unidades", percent: 88 }, at([0.5, 0.7, 1], [0.5, 0.72, 0.82])),
       ribbon({ text: "SÓ HOJE", style: "gradient", role: "season" }, at([0.5, 0.8, 0.85], [0.5, 0.86, 0.72], undefined, -3)),
+    ],
+  },
+  {
+    id: "pix",
+    name: "Preço no Pix",
+    description: "Preço gigante em degradê + selo Pix",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.5,
+    build: (s) => [
+      headline({ text: "{titulo}", size: 96 }, at([0.5, 0.42, 1], [0.5, 0.34, 0.82])),
+      badge({ text: "PIX COM DESCONTO", shape: "pill", bg: "none" }, at([0.5, 0.49, 0.95], [0.5, 0.43, 0.8])),
+      price({ style: "gradient", label: "" }, at([0.5, 0.635, 1.12], [0.5, 0.635, 0.92])),
+      cta({ text: s.phrases.ctas[1] ?? s.phrases.ctas[0], style: "gradient", icon: "whatsapp" }, at([0.5, 0.8, 0.92], [0.5, 0.87, 0.78])),
+    ],
+  },
+  {
+    id: "parcelado",
+    name: "Parcelado",
+    description: "Parcelas em destaque + sem juros",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.55,
+    build: (s) => [
+      headline({ text: "{titulo}", font: "inter", size: 52, style: "glass" }, at([0.5, 0.16, 1], [0.5, 0.09, 0.85])),
+      headline({ text: "{parcelasCurto}", size: 104, style: "gradient" }, at([0.5, 0.58, 1], [0.5, 0.55, 0.85])),
+      badge({ text: "{jurosTxt}", shape: "pill" }, at([0.5, 0.65, 0.95], [0.5, 0.64, 0.8])),
+      price({ style: "card", label: "ou à vista", installments: "" }, at([0.5, 0.75, 0.75], [0.5, 0.79, 0.62])),
+      cta({ text: s.phrases.ctas[0], style: "link", icon: "direct" }, at([0.5, 0.855, 0.82], [0.5, 0.93, 0.66])),
+    ],
+  },
+  {
+    id: "queima",
+    name: "Queima de Preço",
+    description: "Desconto em selo grande + preço de/por",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.5,
+    build: (s) => [
+      ribbon({ text: "QUEIMA DE PREÇO", style: "gradient", role: "season" }, at([0.5, 0.15, 1], [0.5, 0.075, 0.85], undefined, -4)),
+      badge({ text: "{descontoOff}", shape: "sticker" }, at([0.76, 0.32, 1.1], [0.8, 0.28, 0.85], undefined, 10)),
+      headline({ text: "{titulo}", size: 100, style: "shadow" }, at([0.5, 0.55, 1], [0.5, 0.52, 0.82])),
+      price({ bg: "none", color: "light", accent: "accent", label: "" }, at([0.5, 0.69, 1.1], [0.5, 0.72, 0.88])),
+      cta({ text: s.phrases.ctas[0], style: "gradient" }, at([0.5, 0.83, 0.9], [0.5, 0.925, 0.76])),
+    ],
+  },
+  {
+    id: "depoimento",
+    name: "Cliente Feliz",
+    description: "Prova social: elogio de cliente",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.5,
+    build: () => [
+      headline({ text: "Cliente feliz", font: "sora", size: 92, style: "gradient" }, at([0.5, 0.17, 1], [0.5, 0.1, 0.82])),
+      headline({ text: "⭐⭐⭐⭐⭐", font: "inter", size: 64 }, at([0.5, 0.235, 1], [0.5, 0.18, 0.85])),
+      chat({ ask: "Chegou rapidinho, amei demais! 😍", reply: "Obrigado pela confiança 💖" }, at([0.5, 0.6, 1], [0.5, 0.58, 0.85])),
+      cta({ text: "PEÇA O SEU", style: "gradient", icon: "direct" }, at([0.5, 0.78, 0.92], [0.5, 0.86, 0.78])),
+    ],
+  },
+  {
+    id: "lancamento",
+    name: "Lançamento",
+    description: "Notificação + contagem de pré-venda",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.5,
+    build: () => [
+      notify({ title: "Lançamento 🚀", text: "{titulo} acabou de chegar. Garanta o seu primeiro!" }, at([0.5, 0.19, 1], [0.5, 0.12, 0.85])),
+      headline({ text: "LANÇAMENTO", font: "unbounded", size: 96, style: "neon", color: "primary" }, at([0.5, 0.5, 1], [0.5, 0.42, 0.8])),
+      price({ style: "glass", label: "" }, at([0.5, 0.63, 0.85], [0.5, 0.6, 0.7])),
+      countdown({ label: "Pré-venda acaba em" }, at([0.5, 0.8, 0.82], [0.5, 0.85, 0.66])),
+    ],
+  },
+  {
+    id: "neon",
+    name: "Noite Neon",
+    description: "Título neon e preço em degradê",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.62,
+    build: (s) => [
+      badge({ text: "OFERTA EXCLUSIVA", shape: "pill", role: "season" }, at([0.5, 0.15, 0.95], [0.5, 0.08, 0.78])),
+      headline({ text: "{titulo}", font: "unbounded", size: 84, style: "neon", color: "primary" }, at([0.5, 0.5, 1], [0.5, 0.44, 0.82])),
+      price({ style: "gradient", label: "" }, at([0.5, 0.65, 0.95], [0.5, 0.65, 0.78])),
+      cta({ text: s.phrases.ctas[0], style: "glass" }, at([0.5, 0.8, 0.9], [0.5, 0.88, 0.76])),
+    ],
+  },
+  {
+    id: "segura",
+    name: "Compra Segura",
+    description: "Condições de pagamento e confiança",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.52,
+    build: (s) => [
+      badge({ text: "COMPRA\nSEGURA", shape: "ring" }, at([0.8, 0.17, 0.82], [0.84, 0.15, 0.66], undefined, 10)),
+      headline({ text: "{titulo}", size: 96 }, at([0.5, 0.47, 1], [0.5, 0.4, 0.82])),
+      list({ text: s.phrases.payments.slice(0, 3).join("\n"), style: "checks", color: "light", accent: "accent", align: "left", bg: "none" }, at([0.5, 0.57, 0.95], [0.5, 0.53, 0.8])),
+      price({ style: "card", label: "" }, at([0.5, 0.71, 0.85], [0.5, 0.74, 0.72])),
+      cta({ text: s.phrases.ctas[0], style: "link", icon: "direct" }, at([0.5, 0.835, 0.82], [0.5, 0.925, 0.66])),
+    ],
+  },
+  {
+    id: "clean",
+    name: "Story Clean",
+    description: "Fundo claro, foto em card e preço discreto",
+    stores: "all",
+    layout: "card",
+    bg: "light",
+    shade: 0,
+    frame: { story: [0.08, 0.2, 0.92, 0.66], post: [0.14, 0.15, 0.86, 0.7], square: [0.2, 0.14, 0.8, 0.7] },
+    build: (s) => [
+      logo(at([0.5, 0.11, 0.5], [0.5, 0.06, 0.38])),
+      headline({ text: "{titulo}", font: "sora", size: 80, color: "auto" }, at([0.5, 0.703, 1], [0.5, 0.76, 0.74])),
+      headline({ text: "{sub}", font: "inter", size: 34, letterSpacing: 6, uppercase: true, color: "auto" }, at([0.5, 0.75, 1], [0.5, 0.812, 0.8])),
+      price({ style: "pill", bg: "primary", color: "auto", accent: "auto", label: "" }, at([0.5, 0.82, 0.8], [0.5, 0.89, 0.62])),
+      cta({ text: s.phrases.ctas[0], style: "link", icon: "direct" }, at([0.5, 0.908, 0.66], [0.5, 0.968, 0.48])),
+    ],
+  },
+  {
+    id: "vitrine3",
+    name: "Vitrine 3 Fotos",
+    description: "Colagem de 3 ângulos + preço",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.25,
+    collage: 3,
+    build: (s) => [
+      badge({ text: "OFERTA\nEXCLUSIVA", shape: "sticker", role: "season" }, at([0.82, 0.15, 0.78], [0.86, 0.14, 0.6], undefined, 10)),
+      headline({ text: "{titulo}", font: "inter", size: 60, style: "glass" }, at([0.5, 0.56, 1], [0.5, 0.56, 0.82])),
+      price({ style: "card", label: "" }, at([0.5, 0.75, 0.85], [0.5, 0.8, 0.7])),
+      cta({ text: s.phrases.ctas[0], style: "gradient", icon: "direct" }, at([0.5, 0.86, 0.82], [0.5, 0.94, 0.66])),
+    ],
+  },
+  {
+    id: "colecao4",
+    name: "Grade 4 Fotos",
+    description: "Colagem 2x2 com faixa no meio",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.2,
+    collage: 4,
+    build: (s) => [
+      ribbon({ text: s.phrases.ribbons[0], style: "gradient", role: "season" }, at([0.5, 0.5, 1], [0.5, 0.5, 0.88], undefined, -4)),
+      price({ style: "glass", label: "a partir de" }, at([0.5, 0.75, 0.8], [0.5, 0.78, 0.66])),
+      cta({ text: s.phrases.ctas[0], style: "link", icon: "direct" }, at([0.5, 0.865, 0.8], [0.5, 0.94, 0.64])),
+    ],
+  },
+  {
+    id: "mosaico6",
+    name: "Mosaico 6 Fotos",
+    description: "Seis fotos com título no centro",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.2,
+    collage: 6,
+    build: (s) => [
+      headline({ text: "NOVIDADES\nDA SEMANA", font: "sora", size: 84, style: "glass" }, at([0.5, 0.5, 1], [0.5, 0.5, 0.82])),
+      cta({ text: s.phrases.ctas[0], style: "gradient", icon: "direct" }, at([0.5, 0.86, 0.85], [0.5, 0.93, 0.7])),
+    ],
+  },
+  {
+    id: "antes",
+    name: "Antes e Depois",
+    description: "Duas fotos: antes x depois",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.15,
+    collage: 2,
+    build: (s) => [
+      badge({ text: "ANTES", shape: "pill", bg: "none" }, at([0.2, 0.135, 0.85], [0.18, 0.06, 0.7])),
+      badge({ text: "DEPOIS", shape: "pill" }, at([0.2, 0.565, 0.85], [0.18, 0.55, 0.7])),
+      headline({ text: "{titulo}", font: "sora", size: 64, style: "glass" }, at([0.5, 0.5, 1], [0.5, 0.5, 0.82])),
+      price({ style: "card", label: "" }, at([0.76, 0.8, 0.7], [0.78, 0.86, 0.56], undefined, 4)),
+      cta({ text: s.phrases.ctas[0], style: "link", icon: "whatsapp" }, at([0.36, 0.86, 0.72], [0.3, 0.94, 0.56])),
     ],
   },
   {

@@ -19,7 +19,7 @@ import {
   Wand2,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Logo, LogoMark } from "@/components/brand/Logo";
 import { Button, IconButton, Segmented } from "@/components/ui";
 import { getTemplate } from "@/lib/templates";
@@ -56,6 +56,8 @@ const TABS: { id: Tab; label: string; icon: typeof LayoutTemplate }[] = [
 export default function Editor() {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("modelos");
+  const [expanded, setExpanded] = useState(false);
+  const dragY = useRef(0);
   const [exportOpen, setExportOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -152,14 +154,33 @@ export default function Editor() {
           )}
         </section>
 
-        <aside className="flex h-[38dvh] shrink-0 flex-col border-t border-zinc-200 bg-white lg:h-auto lg:w-[420px] lg:border-l lg:border-t-0">
+        <aside
+          className={clsx(
+            "relative z-10 flex shrink-0 flex-col rounded-t-[22px] border-t border-zinc-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(0,0,0,0.06)] transition-[height] duration-300 ease-out lg:h-auto lg:w-[420px] lg:rounded-none lg:border-l lg:border-t-0 lg:shadow-none",
+            expanded ? "h-[74dvh]" : "h-[38dvh]",
+          )}
+        >
+          {/* puxador: toque ou arraste para expandir/recolher o painel no celular */}
+          <button
+            className="flex h-5 w-full shrink-0 items-center justify-center lg:hidden"
+            aria-label={expanded ? "Recolher painel" : "Expandir painel"}
+            onClick={() => setExpanded((v) => !v)}
+            onTouchStart={(e) => (dragY.current = e.touches[0].clientY)}
+            onTouchEnd={(e) => {
+              const dy = e.changedTouches[0].clientY - dragY.current;
+              if (dy < -25) setExpanded(true);
+              else if (dy > 25) setExpanded(false);
+            }}
+          >
+            <span className="h-1.5 w-10 rounded-full bg-zinc-300" />
+          </button>
           {selectedId ? (
             <div className="min-h-0 flex-1 overflow-y-auto p-4">
               <Inspector />
             </div>
           ) : (
             <>
-              <nav className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto border-b border-zinc-100 px-2 pt-2">
+              <nav className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto border-b border-zinc-100 px-2 lg:pt-2">
                 {TABS.map((t) => (
                   <button
                     key={t.id}
@@ -175,7 +196,7 @@ export default function Editor() {
                 ))}
               </nav>
               <div className="min-h-0 flex-1 overflow-y-auto p-4">
-                {tab === "modelos" && <TemplatesPanel />}
+                {tab === "modelos" && <TemplatesPanel onApplied={() => setExpanded(false)} />}
                 {tab === "produto" && <ProductPanel />}
                 {tab === "adicionar" && <AddPanel />}
                 {tab === "datas" && <SkinsPanel />}
