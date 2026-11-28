@@ -1,0 +1,68 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+
+const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY ?? "";
+const ADMINS = (process.env.ADMIN_EMAILS ?? "")
+  .split(",")
+  .map((e) => e.trim().toLowerCase())
+  .filter(Boolean);
+const REQUIRE_PURCHASE = process.env.REQUIRE_PURCHASE ? process.env.REQUIRE_PURCHASE !== "false" : Boolean(SERVICE);
+
+async function buyerActive(email: string) {
+  if (ADMINS.includes(email) || !REQUIRE_PURCHASE) return true;
+  if (!SERVICE) return false;
+  try {
+    const res = await fetch(`${URL_}/rest/v1/buyers?email=eq.${encodeURIComponent(email)}&select=status`, {
+      headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` },
+    });
+    if (!res.ok) return false;
+    const rows = (await res.json()) as { status: string }[];
+    return rows.some((r) => r.status === "active");
+  } catch {
+    return false;
+  }
+}
+
+/** Protege /app: precisa estar logado (Supabase) e ter compra ativa. */
+export async function proxy(request: NextRequest) {
+  // sem Supabase configurado = modo demonstração (o próprio app cuida do login local)
+  if (!URL_ || !ANON) return NextResponse.next();
+
+  let response = NextResponse.next({ request });
+  const supabase = createServerClient(URL_, ANON, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (list) => {
+        list.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+      },
+    },
+  });
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
+  if (!(await buyerActive((user.email ?? "").toLowerCase()))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = "?erro=acesso";
+    return NextResponse.redirect(url);
+  }
+
+  return response;
+}
+
+export const config = {
+  matcher: ["/app/:path*"],
+};

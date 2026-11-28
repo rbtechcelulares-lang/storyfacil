@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-brand-orange: #ff8a00;
+  --color-brand-pink: #ff2d6f;
+  --color-brand-purple: #8b3dff;
+  --color-ink: #16121f;
+}
+
+:root {
+  --bg: #f6f4fb;
+  --panel: #ffffff;
+  --line: #ebe7f3;
+  --ink: #16121f;
+  --muted: #6d6780;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  overscroll-behavior: none;
+}
+
+.bg-brand {
+  background-image: linear-gradient(120deg, #ff8a00 0%, #ff2d6f 50%, #8b3dff 100%);
+}
+
+.text-brand {
+  background-image: linear-gradient(120deg, #ff8a00 0%, #ff2d6f 50%, #8b3dff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ring-brand {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ff2d6f;
+}
+
+.canvas-bg {
+  background-color: #ece9f3;
+  background-image: radial-gradient(#d9d4e6 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+input[type="range"].ep-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+}
+input[type="range"].ep-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: #e7e2f1;
+}
+input[type="range"].ep-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: #e7e2f1;
+}
+input[type="range"].ep-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: -9px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #fff;
+  border: 3px solid #ff2d6f;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+input[type="range"].ep-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #fff;
+  border: 3px solid #ff2d6f;
+}
+
+.story-ring {
+  background: conic-gradient(from 200deg, #ff8a00, #ff2d6f, #8b3dff, #ff8a00);
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--r, 0deg));
+  }
+}
+.animate-float {
+  animation: float-y 5s ease-in-out infinite;
+}
+
+/* miniaturas de modelos: o palco Konva ocupa 100% do card */
+.ep-thumb > div {
+  position: absolute;
+  inset: 0;
+}
+.ep-thumb .konvajs-content,
+.ep-thumb canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
