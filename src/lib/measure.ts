@@ -7,7 +7,7 @@ export type TextMetrics = { width: number; height: number; lines: { text: string
 /** Mede um texto exatamente como o Konva vai desenhar. */
 export function measure(
   text: string,
-  o: { family: string; weight: string; size: number; letterSpacing?: number; lineHeight?: number },
+  o: { family: string; weight: string; size: number; letterSpacing?: number; lineHeight?: number; width?: number },
 ): TextMetrics {
   if (!probe) probe = new Konva.Text({ text: "" });
   probe.setAttrs({
@@ -18,9 +18,9 @@ export function measure(
     letterSpacing: o.letterSpacing ?? 0,
     lineHeight: o.lineHeight ?? 1,
     padding: 0,
-    width: "auto" as unknown as number,
+    width: (o.width ?? "auto") as unknown as number,
     height: "auto" as unknown as number,
-    wrap: "none",
+    wrap: o.width ? "word" : "none",
   });
   return {
     width: probe.width(),

@@ -27,7 +27,7 @@ export function emptyDesign(): Design {
 }
 
 /** Campos de texto que podem estar ligados ao produto. */
-const TEXT_FIELDS = ["text", "label", "oldPrice", "price", "installments"];
+const TEXT_FIELDS = ["text", "label", "oldPrice", "price", "installments", "title", "app", "ask", "reply", "time"];
 
 type EditorState = {
   design: Design;

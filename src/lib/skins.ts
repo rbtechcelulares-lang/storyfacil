@@ -68,7 +68,7 @@ export const SKINS: Skin[] = [
     name: "Dia a dia",
     emoji: "⭐",
     seal: "OFERTA ESPECIAL",
-    font: "anton",
+    font: "sora",
     bg: "gradient",
     nextDate: null,
     decor: [],
@@ -84,7 +84,7 @@ export const SKINS: Skin[] = [
     name: "Black Friday",
     emoji: "🖤",
     seal: "BLACK FRIDAY",
-    font: "anton",
+    font: "unbounded",
     bg: "dark",
     nextDate: (from) => {
       const d = blackFriday(from.getFullYear());
@@ -163,7 +163,7 @@ export const SKINS: Skin[] = [
     name: "Dia dos Pais",
     emoji: "👔",
     seal: "DIA DOS PAIS",
-    font: "oswald",
+    font: "grotesk",
     bg: "dark",
     nextDate: nth(8, 0, 2),
     decor: [["👔", 0.12, 0.08, 0.8]],
@@ -178,7 +178,7 @@ export const SKINS: Skin[] = [
     name: "Dia do Consumidor",
     emoji: "🛍️",
     seal: "SEMANA DO CONSUMIDOR",
-    font: "archivo",
+    font: "grotesk",
     bg: "gradient",
     nextDate: fixed(3, 15),
     decor: [

@@ -16,7 +16,20 @@ export const FORMATS: Record<FormatId, { w: number; h: number; label: string; sh
 export type Pos = [number, number, number];
 export type SlotPos = { story: Pos; post?: Pos; square?: Pos };
 
-export type ElKind = "headline" | "price" | "badge" | "ribbon" | "cta" | "list" | "emoji" | "image" | "logo";
+export type ElKind =
+  | "headline"
+  | "price"
+  | "badge"
+  | "ribbon"
+  | "cta"
+  | "list"
+  | "emoji"
+  | "image"
+  | "logo"
+  | "notify"
+  | "chat"
+  | "stock"
+  | "countdown";
 
 type Base = {
   id: string;
@@ -39,7 +52,7 @@ type Base = {
   locked?: boolean;
 };
 
-export type HeadlineStyle = "plain" | "box" | "outline" | "highlight" | "shadow";
+export type HeadlineStyle = "plain" | "box" | "outline" | "highlight" | "shadow" | "gradient" | "neon" | "glass";
 export type HeadlineEl = Base & {
   kind: "headline";
   text: string;
@@ -53,7 +66,7 @@ export type HeadlineEl = Base & {
   letterSpacing?: number;
 };
 
-export type PriceStyle = "stack" | "tag" | "pill" | "circle";
+export type PriceStyle = "stack" | "tag" | "pill" | "circle" | "glass" | "card" | "gradient";
 export type PriceEl = Base & {
   kind: "price";
   label: string;
@@ -67,7 +80,7 @@ export type PriceEl = Base & {
   font: FontRef;
 };
 
-export type BadgeShape = "burst" | "circle" | "rounded" | "seal";
+export type BadgeShape = "burst" | "circle" | "rounded" | "seal" | "pill" | "ring" | "sticker";
 export type BadgeEl = Base & {
   kind: "badge";
   text: string;
@@ -77,7 +90,7 @@ export type BadgeEl = Base & {
   font: FontRef;
 };
 
-export type RibbonStyle = "band" | "tape";
+export type RibbonStyle = "band" | "tape" | "gradient";
 export type RibbonEl = Base & {
   kind: "ribbon";
   text: string;
@@ -92,7 +105,7 @@ export type CtaEl = Base & {
   kind: "cta";
   text: string;
   icon: CtaIcon;
-  style: "pill" | "outline" | "glass";
+  style: "pill" | "outline" | "glass" | "gradient" | "link";
   bg: ColorRef;
   color: ColorRef;
   font: FontRef;
@@ -102,7 +115,7 @@ export type ListEl = Base & {
   kind: "list";
   /** um item por linha */
   text: string;
-  style: "checks" | "chips" | "bullets";
+  style: "checks" | "chips" | "bullets" | "glass";
   bg: ColorRef;
   color: ColorRef;
   accent: ColorRef;
@@ -114,7 +127,58 @@ export type EmojiEl = Base & { kind: "emoji"; char: string };
 export type ImageEl = Base & { kind: "image"; src: string; w: number; h: number };
 export type LogoEl = Base & { kind: "logo"; plate?: boolean };
 
-export type El = HeadlineEl | PriceEl | BadgeEl | RibbonEl | CtaEl | ListEl | EmojiEl | ImageEl | LogoEl;
+export type Theme = "light" | "dark" | "glass";
+
+/** Notificação estilo iPhone */
+export type NotifyEl = Base & {
+  kind: "notify";
+  app: string;
+  title: string;
+  text: string;
+  time: string;
+  theme: Theme;
+};
+
+/** Conversa de chat (pergunta do cliente + resposta da loja) */
+export type ChatEl = Base & {
+  kind: "chat";
+  ask: string;
+  reply: string;
+  accent: ColorRef;
+};
+
+/** Barra de estoque / "restam poucas" */
+export type StockEl = Base & {
+  kind: "stock";
+  text: string;
+  percent: number;
+  theme: Theme;
+  accent: ColorRef;
+};
+
+/** Contagem regressiva estilo sticker do Instagram */
+export type CountdownEl = Base & {
+  kind: "countdown";
+  label: string;
+  time: string;
+  theme: Theme;
+  accent: ColorRef;
+};
+
+export type El =
+  | HeadlineEl
+  | PriceEl
+  | BadgeEl
+  | RibbonEl
+  | CtaEl
+  | ListEl
+  | EmojiEl
+  | ImageEl
+  | LogoEl
+  | NotifyEl
+  | ChatEl
+  | StockEl
+  | CountdownEl;
 
 export type PhotoLayout = "cover" | "card" | "split" | "arch";
 

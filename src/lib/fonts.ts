@@ -1,4 +1,8 @@
 export type FontId =
+  | "sora"
+  | "grotesk"
+  | "unbounded"
+  | "inter"
   | "anton"
   | "bebas"
   | "montserrat"
@@ -21,6 +25,10 @@ export type FontDef = {
 };
 
 export const FONTS: Record<FontId, FontDef> = {
+  sora: { family: "Sora", weight: "800", label: "Sora (moderna)", weights: ["600", "700", "800"], lineHeight: 1.08 },
+  grotesk: { family: "Space Grotesk", weight: "700", label: "Space Grotesk (tech)", weights: ["500", "600", "700"], lineHeight: 1.06 },
+  unbounded: { family: "Unbounded", weight: "800", label: "Unbounded (futurista)", weights: ["600", "700", "800"], lineHeight: 1.1 },
+  inter: { family: "Inter", weight: "800", label: "Inter (iPhone)", weights: ["500", "600", "700", "800"], lineHeight: 1.1 },
   anton: { family: "Anton", weight: "400", label: "Anton (impacto)", weights: ["400"], lineHeight: 1.05 },
   bebas: { family: "Bebas Neue", weight: "400", label: "Bebas (condensada)", weights: ["400"], lineHeight: 1 },
   montserrat: { family: "Montserrat", weight: "900", label: "Montserrat", weights: ["700", "800", "900"], lineHeight: 1.08 },
@@ -33,8 +41,10 @@ export const FONTS: Record<FontId, FontDef> = {
 };
 
 /** Fonte de apoio (textos pequenos: parcelas, legendas de preço). */
-export const BODY_FONT = { family: "Montserrat", weight: "800" };
-export const BODY_FONT_LIGHT = { family: "Montserrat", weight: "700" };
+export const BODY_FONT = { family: "Inter", weight: "700" };
+export const BODY_FONT_LIGHT = { family: "Inter", weight: "600" };
+/** Fonte "de sistema" para stickers que imitam o iPhone (notificação, chat). */
+export const UI_FONT = { family: "Inter", regular: "500", semibold: "600", bold: "700" };
 
 let fontsPromise: Promise<void> | null = null;
 

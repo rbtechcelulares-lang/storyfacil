@@ -1,8 +1,23 @@
 "use client";
 
-import { BadgeCheck, CircleDollarSign, Heading1, ImagePlus, List, MousePointerClick, Smile, Sparkles, Trash2, Type } from "lucide-react";
+import {
+  BadgeCheck,
+  BatteryMedium,
+  Bell,
+  CircleDollarSign,
+  Heading1,
+  ImagePlus,
+  List,
+  MessagesSquare,
+  MousePointerClick,
+  Smile,
+  Sparkles,
+  Timer,
+  Trash2,
+  Type,
+} from "lucide-react";
 import { useRef } from "react";
-import { badge, cta, emoji, headline, image, list, logo, price, ribbon, uid } from "@/lib/elements";
+import { badge, chat, countdown, cta, emoji, headline, image, list, logo, notify, price, ribbon, stock, uid } from "@/lib/elements";
 import { fileToDataURL } from "@/lib/image";
 import { useAssets } from "@/store/assets";
 import { useEditor } from "@/store/editor";
@@ -19,14 +34,21 @@ export function AddPanel() {
   const removePng = useAssets((s) => s.removePng);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const modern = [
+    { label: "Notificação", hint: "estilo iPhone", icon: Bell, make: () => notify({}, { x: 0.5, y: 0.3, scale: 0.9 }) },
+    { label: "Conversa", hint: "cliente x loja", icon: MessagesSquare, make: () => chat({}, { x: 0.5, y: 0.5, scale: 0.9 }) },
+    { label: "Estoque", hint: "barra de urgência", icon: BatteryMedium, make: () => stock({}, { x: 0.5, y: 0.7, scale: 0.9 }) },
+    { label: "Contagem", hint: "acaba em…", icon: Timer, make: () => countdown({}, { x: 0.5, y: 0.7, scale: 0.85 }) },
+  ];
+
   const kinds = [
-    { label: "Título", icon: Heading1, make: () => headline({ text: "SEU TÍTULO AQUI", size: 100 }) },
-    { label: "Texto", icon: Type, make: () => headline({ text: "Texto de apoio", font: "montserrat", size: 46, style: "box", bg: "light", color: "auto" }) },
-    { label: "Preço", icon: CircleDollarSign, make: () => price() },
-    { label: "Selo", icon: BadgeCheck, make: () => badge({ text: store.phrases.badges[0] }) },
-    { label: "Faixa", icon: Sparkles, make: () => ribbon({ text: store.phrases.ribbons[0] }) },
-    { label: "Botão", icon: MousePointerClick, make: () => cta({ text: store.phrases.ctas[0] }) },
-    { label: "Lista", icon: List, make: () => list({ style: "chips", bg: "primary", color: "auto" }) },
+    { label: "Título", icon: Heading1, make: () => headline({ text: "SEU TÍTULO AQUI", size: 100, style: "gradient" }) },
+    { label: "Texto", icon: Type, make: () => headline({ text: "Texto de apoio", font: "inter", size: 44, style: "glass" }) },
+    { label: "Preço", icon: CircleDollarSign, make: () => price({ style: "glass" }) },
+    { label: "Selo", icon: BadgeCheck, make: () => badge({ text: store.phrases.badges[0], shape: "sticker" }) },
+    { label: "Faixa", icon: Sparkles, make: () => ribbon({ text: store.phrases.ribbons[0], style: "gradient" }) },
+    { label: "Botão", icon: MousePointerClick, make: () => cta({ text: store.phrases.ctas[0], style: "gradient" }) },
+    { label: "Lista", icon: List, make: () => list({ style: "glass" }) },
     { label: "Logo", icon: Smile, make: () => logo({ x: 0.5, y: 0.5, scale: 0.6 }) },
   ];
 
@@ -43,6 +65,25 @@ export function AddPanel() {
 
   return (
     <div className="space-y-6">
+      <Section title="Stickers de celular">
+        <div className="grid grid-cols-2 gap-2">
+          {modern.map((k) => (
+            <button
+              key={k.label}
+              onClick={() => addEl(k.make())}
+              className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-orange-50 via-pink-50 to-violet-50 p-3 text-left transition active:scale-95"
+            >
+              <span className="bg-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white">
+                <k.icon size={20} />
+              </span>
+              <span>
+                <span className="block text-[13px] font-bold text-zinc-800">{k.label}</span>
+                <span className="block text-[11px] text-zinc-500">{k.hint}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </Section>
       <Section title="Elementos">
         <div className="grid grid-cols-4 gap-2">
           {kinds.map((k) => (
@@ -61,7 +102,7 @@ export function AddPanel() {
       <Section title="Frases prontas · títulos">
         <div className="flex flex-wrap gap-2">
           {store.phrases.headlines.map((t) => (
-            <Chip key={t} onClick={() => addEl(headline({ text: t, size: 110 }))}>
+            <Chip key={t} onClick={() => addEl(headline({ text: t, size: 100, style: "gradient" }))}>
               {t.replace("\n", " ")}
             </Chip>
           ))}
@@ -70,7 +111,7 @@ export function AddPanel() {
       <Section title="Selos">
         <div className="flex flex-wrap gap-2">
           {store.phrases.badges.map((t) => (
-            <Chip key={t} onClick={() => addEl(badge({ text: t }))}>
+            <Chip key={t} onClick={() => addEl(badge({ text: t, shape: "sticker" }))}>
               {t.replace("\n", " ")}
             </Chip>
           ))}
@@ -79,7 +120,7 @@ export function AddPanel() {
       <Section title="Faixas">
         <div className="flex flex-wrap gap-2">
           {store.phrases.ribbons.map((t) => (
-            <Chip key={t} onClick={() => addEl(ribbon({ text: t, style: "band" }))}>
+            <Chip key={t} onClick={() => addEl(ribbon({ text: t, style: "gradient" }))}>
               {t}
             </Chip>
           ))}
@@ -88,7 +129,12 @@ export function AddPanel() {
       <Section title="Botões">
         <div className="flex flex-wrap gap-2">
           {store.phrases.ctas.map((t) => (
-            <Chip key={t} onClick={() => addEl(cta({ text: t, icon: /WHATS/i.test(t) ? "whatsapp" : /BIO|LINK/i.test(t) ? "link" : /ARRASTA/i.test(t) ? "arrow" : "direct" }))}>
+            <Chip
+              key={t}
+              onClick={() =>
+                addEl(cta({ text: t, style: "gradient", icon: /WHATS/i.test(t) ? "whatsapp" : /BIO|LINK/i.test(t) ? "link" : /ARRASTA/i.test(t) ? "arrow" : "direct" }))
+              }
+            >
               {t}
             </Chip>
           ))}
@@ -97,7 +143,7 @@ export function AddPanel() {
       <Section title="Listas">
         <div className="flex flex-wrap gap-2">
           {store.phrases.lists.map((t) => (
-            <Chip key={t} onClick={() => addEl(list({ text: t, style: "checks", bg: "dark", color: "auto", align: "left" }))}>
+            <Chip key={t} onClick={() => addEl(list({ text: t, style: "glass" }))}>
               {t.split("\n").join(" · ")}
             </Chip>
           ))}

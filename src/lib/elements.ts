@@ -1,5 +1,9 @@
 import type {
   BadgeEl,
+  ChatEl,
+  CountdownEl,
+  NotifyEl,
+  StockEl,
   CtaEl,
   El,
   EmojiEl,
@@ -173,6 +177,46 @@ export function logo(pl: Placement = center, p: Partial<LogoEl> = {}): LogoEl {
   return { id: uid(), kind: "logo", rotation: 0, ...pl, ...p };
 }
 
+export function notify(p: Partial<NotifyEl> = {}, pl: Placement = center): NotifyEl {
+  const el: NotifyEl = {
+    id: uid(),
+    kind: "notify",
+    app: "{loja}",
+    title: "{titulo} chegou 🔥",
+    text: "Por {preco} {parcelamento}. Toque para garantir o seu.",
+    time: "agora",
+    theme: "light",
+    rotation: 0,
+    ...pl,
+    ...p,
+  };
+  el.bind = binds({ app: el.app, title: el.title, text: el.text });
+  return el;
+}
+
+export function chat(p: Partial<ChatEl> = {}, pl: Placement = center): ChatEl {
+  const el: ChatEl = {
+    id: uid(),
+    kind: "chat",
+    ask: "Ainda tem o {titulo}? 😍",
+    reply: "Tem sim! Por {preco} 🔥",
+    accent: "primary",
+    rotation: 0,
+    ...pl,
+    ...p,
+  };
+  el.bind = binds({ ask: el.ask, reply: el.reply });
+  return el;
+}
+
+export function stock(p: Partial<StockEl> = {}, pl: Placement = center): StockEl {
+  return { id: uid(), kind: "stock", text: "Últimas unidades", percent: 86, theme: "glass", accent: "primary", rotation: 0, ...pl, ...p };
+}
+
+export function countdown(p: Partial<CountdownEl> = {}, pl: Placement = center): CountdownEl {
+  return { id: uid(), kind: "countdown", label: "A OFERTA ACABA EM", time: "23:59:59", theme: "light", accent: "primary", rotation: 0, ...pl, ...p };
+}
+
 /** Rótulo amigável de cada tipo de elemento. */
 export const KIND_LABEL: Record<El["kind"], string> = {
   headline: "Título",
@@ -184,4 +228,8 @@ export const KIND_LABEL: Record<El["kind"], string> = {
   emoji: "Emoji",
   image: "PNG",
   logo: "Logo",
+  notify: "Notificação",
+  chat: "Conversa",
+  stock: "Estoque",
+  countdown: "Contagem",
 };

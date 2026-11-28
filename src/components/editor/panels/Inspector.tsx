@@ -4,7 +4,7 @@ import { ArrowDownToLine, ArrowUpToLine, Check, ChevronDown, ChevronUp, Copy, Li
 import { useEffect, useRef } from "react";
 import { FONTS, type FontId } from "@/lib/fonts";
 import { KIND_LABEL } from "@/lib/elements";
-import type { BadgeShape, CtaIcon, El, FontRef, HeadlineStyle, PriceStyle } from "@/lib/types";
+import type { BadgeShape, CtaIcon, El, FontRef, HeadlineStyle, PriceStyle, Theme } from "@/lib/types";
 import { displayEl } from "@/lib/vars";
 import { useEditor } from "@/store/editor";
 import { Button, Chip, IconButton, Input, Label, Slider, TextArea, Toggle } from "@/components/ui";
@@ -48,6 +48,21 @@ function Options<T extends string>({ label, value, options, onChange }: { label:
         ))}
       </div>
     </div>
+  );
+}
+
+function ThemePicker({ value, onChange }: { value: Theme; onChange: (t: Theme) => void }) {
+  return (
+    <Options<Theme>
+      label="Visual"
+      value={value}
+      onChange={onChange}
+      options={[
+        ["light", "Claro"],
+        ["dark", "Escuro"],
+        ["glass", "Vidro"],
+      ]}
+    />
   );
 }
 
@@ -113,6 +128,9 @@ export function Inspector() {
             onChange={(style) => up({ style })}
             options={[
               ["plain", "Simples"],
+              ["gradient", "Degradê"],
+              ["glass", "Vidro"],
+              ["neon", "Neon"],
               ["box", "Caixa"],
               ["highlight", "Marca-texto"],
               ["outline", "Contorno"],
@@ -179,16 +197,23 @@ export function Inspector() {
             value={el.style}
             onChange={(style) => up({ style })}
             options={[
+              ["glass", "Vidro"],
+              ["card", "Card"],
+              ["gradient", "Degradê"],
+              ["pill", "Pílula"],
               ["stack", "Bloco"],
               ["tag", "Etiqueta"],
-              ["pill", "Pílula"],
               ["circle", "Círculo"],
             ]}
           />
           <FontPicker value={el.font} onChange={(font) => up({ font })} />
-          <ColorPicker label="Fundo" value={el.bg} palette={palette} onChange={(bg) => up({ bg })} allowNone={el.style === "stack"} />
-          <ColorPicker label="Cor do preço" value={el.accent} palette={palette} onChange={(accent) => up({ accent })} allowAuto />
-          <ColorPicker label="Cor dos textos" value={el.color} palette={palette} onChange={(color) => up({ color })} allowAuto />
+          {!["glass", "card", "gradient"].includes(el.style) && (
+            <>
+              <ColorPicker label="Fundo" value={el.bg} palette={palette} onChange={(bg) => up({ bg })} allowNone={el.style === "stack"} />
+              <ColorPicker label="Cor do preço" value={el.accent} palette={palette} onChange={(accent) => up({ accent })} allowAuto />
+              <ColorPicker label="Cor dos textos" value={el.color} palette={palette} onChange={(color) => up({ color })} allowAuto />
+            </>
+          )}
         </>
       )}
 
@@ -203,6 +228,9 @@ export function Inspector() {
             value={el.shape}
             onChange={(shape) => up({ shape })}
             options={[
+              ["sticker", "Adesivo"],
+              ["ring", "Anel"],
+              ["pill", "Pílula"],
               ["burst", "Estourado"],
               ["seal", "Selo"],
               ["circle", "Círculo"],
@@ -221,11 +249,12 @@ export function Inspector() {
             <Label hint={linkedHint("text")}>Texto da faixa</Label>
             <Input ref={textRef as never} value={el.text} onChange={(e) => up({ text: e.target.value })} />
           </div>
-          <Options<"tape" | "band">
+          <Options<"tape" | "band" | "gradient">
             label="Estilo"
             value={el.style}
             onChange={(style) => up({ style })}
             options={[
+              ["gradient", "Fita degradê"],
               ["tape", "Fita repetida"],
               ["band", "Faixa"],
             ]}
@@ -255,13 +284,15 @@ export function Inspector() {
               ["none", "Nenhum"],
             ]}
           />
-          <Options<"pill" | "outline" | "glass">
+          <Options<"pill" | "outline" | "glass" | "gradient" | "link">
             label="Estilo"
             value={el.style}
             onChange={(style) => up({ style })}
             options={[
-              ["pill", "Cheio"],
+              ["gradient", "Degradê"],
+              ["link", "Link do Insta"],
               ["glass", "Vidro"],
+              ["pill", "Cheio"],
               ["outline", "Contorno"],
             ]}
           />
@@ -277,13 +308,14 @@ export function Inspector() {
             <Label hint={linkedHint("text") ?? "um item por linha"}>Itens</Label>
             <TextArea ref={textRef} rows={3} value={el.text} onChange={(e) => up({ text: e.target.value })} />
           </div>
-          <Options<"checks" | "chips" | "bullets">
+          <Options<"checks" | "chips" | "bullets" | "glass">
             label="Estilo"
             value={el.style}
             onChange={(style) => up({ style })}
             options={[
-              ["checks", "Com check"],
+              ["glass", "Vidro"],
               ["chips", "Etiquetas"],
+              ["checks", "Com check"],
               ["bullets", "Pontos"],
             ]}
           />
@@ -300,6 +332,69 @@ export function Inspector() {
           <ColorPicker label="Fundo" value={el.bg} palette={palette} onChange={(bg) => up({ bg })} allowNone={el.style !== "chips"} />
           <ColorPicker label="Texto" value={el.color} palette={palette} onChange={(color) => up({ color })} allowAuto />
           {el.style !== "chips" && <ColorPicker label="Marcador" value={el.accent} palette={palette} onChange={(accent) => up({ accent })} />}
+        </>
+      )}
+
+      {el.kind === "notify" && (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label hint={linkedHint("app")}>App / loja</Label>
+              <Input value={el.app} onChange={(e) => up({ app: e.target.value })} />
+            </div>
+            <div>
+              <Label>Horário</Label>
+              <Input value={el.time} onChange={(e) => up({ time: e.target.value })} />
+            </div>
+          </div>
+          <div>
+            <Label hint={linkedHint("title")}>Título</Label>
+            <Input ref={textRef as never} value={el.title} onChange={(e) => up({ title: e.target.value })} />
+          </div>
+          <div>
+            <Label hint={linkedHint("text")}>Mensagem</Label>
+            <TextArea rows={2} value={el.text} onChange={(e) => up({ text: e.target.value })} />
+          </div>
+          <ThemePicker value={el.theme} onChange={(theme) => up({ theme })} />
+        </>
+      )}
+
+      {el.kind === "chat" && (
+        <>
+          <div>
+            <Label hint={linkedHint("ask")}>Pergunta do cliente</Label>
+            <TextArea ref={textRef} rows={2} value={el.ask} onChange={(e) => up({ ask: e.target.value })} />
+          </div>
+          <div>
+            <Label hint={linkedHint("reply")}>Resposta da loja</Label>
+            <TextArea rows={2} value={el.reply} onChange={(e) => up({ reply: e.target.value })} />
+          </div>
+          <ColorPicker label="Cor da resposta" value={el.accent} palette={palette} onChange={(accent) => up({ accent })} />
+        </>
+      )}
+
+      {el.kind === "stock" && (
+        <>
+          <div>
+            <Label>Texto</Label>
+            <Input ref={textRef as never} value={el.text} onChange={(e) => up({ text: e.target.value })} />
+          </div>
+          <Slider label="Quanto já vendeu" value={el.percent} min={5} max={100} step={1} onChange={(percent) => up({ percent })} format={(v) => `${v}%`} />
+          <ThemePicker value={el.theme} onChange={(theme) => up({ theme })} />
+        </>
+      )}
+
+      {el.kind === "countdown" && (
+        <>
+          <div>
+            <Label>Chamada</Label>
+            <Input ref={textRef as never} value={el.label} onChange={(e) => up({ label: e.target.value })} />
+          </div>
+          <div>
+            <Label hint="ex: 23:59:59 ou 02:10:30:00">Tempo</Label>
+            <Input value={el.time} onChange={(e) => up({ time: e.target.value.replace(/[^\d:]/g, "") })} />
+          </div>
+          <ThemePicker value={el.theme} onChange={(theme) => up({ theme })} />
         </>
       )}
 
