@@ -17,8 +17,17 @@ import { CHECKOUT_URL, PRICE } from "@/lib/supabase/config";
 
 const skin = getSkin("padrao");
 
-/** Foto de exemplo: fundo de estúdio + o emoji do nicho (quando a pessoa ainda não enviou a dela). */
-function sampleImage(emoji: string): Promise<HTMLImageElement> {
+/** Foto de exemplo do nicho (public/demo/<loja>.jpg); se faltar, desenha uma com o emoji. */
+function sampleImage(storeId: StoreTypeId, emoji: string): Promise<HTMLImageElement> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => emojiImage(emoji).then(resolve);
+    img.src = `/demo/${storeId}.jpg`;
+  });
+}
+
+function emojiImage(emoji: string): Promise<HTMLImageElement> {
   const c = document.createElement("canvas");
   c.width = 900;
   c.height = 1600;
@@ -81,11 +90,11 @@ export default function DemoEditor() {
 
   useEffect(() => {
     let alive = true;
-    sampleImage(store.emoji).then((img) => alive && setSample(img));
+    sampleImage(store.id, store.emoji).then((img) => alive && setSample(img));
     return () => {
       alive = false;
     };
-  }, [store.emoji]);
+  }, [store.id, store.emoji]);
 
   useEffect(() => {
     const el = box.current;
@@ -122,7 +131,8 @@ export default function DemoEditor() {
     frame: t.frame,
     bg: t.bg,
     shade: t.shade,
-    photo: { src: "demo", ...photoView },
+    // fotos de exemplo têm o produto em cima: alinha pelo topo nos quadros menores
+    photo: { src: "demo", ...(userPhoto ? photoView : { zoom: 1, dx: 0, dy: 1 }) },
     collage: 1,
     watermark: false,
     elements,
