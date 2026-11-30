@@ -1,11 +1,36 @@
-import { at, badge, chat, countdown, cta, headline, list, logo, notify, price, ribbon, stock } from "./elements";
+import { at, badge, chat, countdown, cta, headline, list, logo, notify, poll, price, question, ribbon, stock } from "./elements";
+
+/** quebra um texto longo em linhas de até `max` caracteres */
+function wrap(text: string, max = 22) {
+  const out: string[] = [];
+  let line = "";
+  for (const w of text.split(/\s+/)) {
+    if ((line + " " + w).trim().length > max && line) {
+      out.push(line);
+      line = w;
+    } else line = (line + " " + w).trim();
+  }
+  if (line) out.push(line);
+  return out.join("\n");
+}
 import type { StoreType } from "./stores";
 import type { BgStyle, CollageCount, El, FormatId, PhotoLayout, Rect, StoreTypeId } from "./types";
+
+export type TemplateCategory = "oferta" | "produto" | "interacao" | "loja" | "colagem";
+
+export const CATEGORIES: { id: TemplateCategory; label: string }[] = [
+  { id: "oferta", label: "Ofertas" },
+  { id: "produto", label: "Produto" },
+  { id: "interacao", label: "Interação" },
+  { id: "loja", label: "Loja e clientes" },
+  { id: "colagem", label: "Colagens" },
+];
 
 export type Template = {
   id: string;
   name: string;
   description: string;
+  category?: TemplateCategory;
   stores: "all" | StoreTypeId[];
   layout: PhotoLayout;
   bg: BgStyle;
@@ -31,6 +56,7 @@ export function frameFor(layout: PhotoLayout, format: FormatId, override?: Parti
 export const TEMPLATES: Template[] = [
   {
     id: "tech",
+    category: "produto",
     name: "Tech Glass",
     description: "Vidro fosco, degradê e selo moderno",
     stores: "all",
@@ -47,6 +73,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "notificacao",
+    category: "oferta",
     name: "Notificação",
     description: "Sticker de notificação do iPhone",
     stores: "all",
@@ -62,6 +89,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "conversa",
+    category: "interacao",
     name: "Conversa",
     description: "Cliente pergunta, a loja responde",
     stores: "all",
@@ -76,6 +104,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "contagem",
+    category: "oferta",
     name: "Contagem Regressiva",
     description: "Urgência com contador estilo Instagram",
     stores: "all",
@@ -91,6 +120,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "relampago",
+    category: "oferta",
     name: "Oferta Relâmpago",
     description: "Fita no topo, título, preço e botão",
     stores: "all",
@@ -107,6 +137,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "destaque",
+    category: "oferta",
     name: "Preço em Destaque",
     description: "Foto em cima, painel com preço grande",
     stores: "all",
@@ -122,6 +153,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "card",
+    category: "produto",
     name: "Vitrine Clean",
     description: "Foto em card sobre fundo colorido",
     stores: "all",
@@ -137,6 +169,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "exclusiva",
+    category: "oferta",
     name: "Selo Exclusivo",
     description: "Selo adesivo grande + preço",
     stores: "all",
@@ -152,6 +185,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "chegou",
+    category: "produto",
     name: "Chegou Novidade",
     description: "CHEGOU! em neon + preço",
     stores: "all",
@@ -166,6 +200,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "ultimas",
+    category: "oferta",
     name: "Últimas Unidades",
     description: "Barra de estoque + fita de urgência",
     stores: "all",
@@ -181,6 +216,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "maispedidos",
+    category: "colagem",
     name: "Mais Pedidos",
     description: "Colagem de 3 com o nome de cada modelo",
     stores: "all",
@@ -201,6 +237,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "pix",
+    category: "oferta",
     name: "Preço no Pix",
     description: "Preço gigante em degradê + selo Pix",
     stores: "all",
@@ -216,6 +253,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "parcelado",
+    category: "oferta",
     name: "Parcelado",
     description: "Parcelas em destaque + sem juros",
     stores: "all",
@@ -232,6 +270,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "queima",
+    category: "oferta",
     name: "Queima de Preço",
     description: "Desconto em selo grande + preço de/por",
     stores: "all",
@@ -248,6 +287,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "depoimento",
+    category: "loja",
     name: "Cliente Feliz",
     description: "Prova social: elogio de cliente",
     stores: "all",
@@ -263,6 +303,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "lancamento",
+    category: "produto",
     name: "Lançamento",
     description: "Notificação + contagem de pré-venda",
     stores: "all",
@@ -278,6 +319,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "neon",
+    category: "oferta",
     name: "Noite Neon",
     description: "Título neon e preço em degradê",
     stores: "all",
@@ -293,6 +335,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "segura",
+    category: "loja",
     name: "Compra Segura",
     description: "Condições de pagamento e confiança",
     stores: "all",
@@ -309,6 +352,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "clean",
+    category: "produto",
     name: "Story Clean",
     description: "Fundo claro, foto em card e preço discreto",
     stores: "all",
@@ -326,6 +370,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "vitrine3",
+    category: "colagem",
     name: "Vitrine 3 Fotos",
     description: "Colagem de 3 ângulos + preço",
     stores: "all",
@@ -342,6 +387,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "colecao4",
+    category: "colagem",
     name: "Grade 4 Fotos",
     description: "Colagem 2x2 com faixa no meio",
     stores: "all",
@@ -357,6 +403,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "mosaico6",
+    category: "colagem",
     name: "Mosaico 6 Fotos",
     description: "Seis fotos com título no centro",
     stores: "all",
@@ -371,6 +418,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "antes",
+    category: "colagem",
     name: "Antes e Depois",
     description: "Duas fotos: antes x depois",
     stores: "all",
@@ -387,7 +435,409 @@ export const TEMPLATES: Template[] = [
     ],
   },
   {
+    id: "tabela",
+    category: "oferta",
+    name: "Tabela de Preços",
+    description: "Lista de produtos/serviços com valores",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.62,
+    build: (s) => [
+      headline({ text: s.phrases.table.title, font: "sora", size: 60, style: "glass" }, at([0.5, 0.27, 1], [0.5, 0.14, 0.85])),
+      list({ text: s.phrases.table.rows, style: "table", bg: "none" }, at([0.5, 0.47, 1], [0.5, 0.48, 0.85])),
+      badge({ text: s.phrases.payments[1] ?? "ATÉ 12X NO CARTÃO", shape: "pill", bg: "none" }, at([0.5, 0.665, 0.95], [0.5, 0.75, 0.8])),
+      cta({ text: s.phrases.ctas[0], style: "gradient", icon: "direct" }, at([0.5, 0.77, 0.92], [0.5, 0.87, 0.78])),
+    ],
+  },
+  {
+    id: "sorteio",
+    category: "interacao",
+    name: "Sorteio",
+    description: "Regras do sorteio + prêmio",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.55,
+    build: () => [
+      badge({ text: "SORTEIO", shape: "sticker" }, at([0.5, 0.21, 1.15], [0.5, 0.15, 0.85], undefined, -6)),
+      headline({ text: "{titulo}", size: 92, style: "shadow" }, at([0.5, 0.42, 1], [0.5, 0.38, 0.82])),
+      list({ text: "Siga nosso perfil\nCurta este post\nMarque 2 amigos", style: "checks", bg: "dark", color: "auto", accent: "accent", align: "left" }, at([0.5, 0.57, 1], [0.5, 0.6, 0.85])),
+      cta({ text: "PARTICIPE AGORA", style: "gradient", icon: "arrow" }, at([0.5, 0.75, 0.95], [0.5, 0.84, 0.8])),
+    ],
+  },
+  {
+    id: "enquete",
+    category: "interacao",
+    name: "Enquete",
+    description: "Duas fotos e “qual você prefere?”",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.15,
+    collage: 2,
+    build: (s) => [
+      poll({ question: s.phrases.poll.question, a: s.phrases.poll.a, b: s.phrases.poll.b }, at([0.5, 0.5, 1.05], [0.5, 0.5, 0.86])),
+    ],
+  },
+  {
+    id: "caixinha",
+    category: "interacao",
+    name: "Caixinha de Perguntas",
+    description: "Convide o cliente a perguntar",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.45,
+    build: (s) => [
+      headline({ text: "TIRE SUAS DÚVIDAS", font: "sora", size: 70, style: "glass" }, at([0.5, 0.2, 1], [0.5, 0.12, 0.85])),
+      question({ title: s.phrases.ask }, at([0.5, 0.56, 0.95], [0.5, 0.55, 0.82])),
+      cta({ text: "RESPONDO TODAS", style: "link", icon: "direct" }, at([0.5, 0.76, 0.85], [0.5, 0.82, 0.72])),
+    ],
+  },
+  {
+    id: "dica",
+    category: "loja",
+    name: "Dica do Especialista",
+    description: "Conteúdo útil que gera salvamentos",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.62,
+    build: (s) => [
+      badge({ text: "DICA", shape: "pill" }, at([0.5, 0.2, 1], [0.5, 0.11, 0.85])),
+      headline({ text: wrap(s.phrases.tips.title, 16), font: "sora", size: 92, style: "shadow" }, at([0.5, 0.33, 1], [0.5, 0.25, 0.82])),
+      list({ text: s.phrases.tips.items, style: "checks", bg: "dark", color: "auto", accent: "accent", align: "left" }, at([0.5, 0.53, 0.95], [0.5, 0.55, 0.82])),
+      cta({ text: "SALVE ESSA DICA", style: "glass", icon: "arrow" }, at([0.5, 0.7, 0.85], [0.5, 0.78, 0.72])),
+    ],
+  },
+  {
+    id: "bastidores",
+    category: "loja",
+    name: "Bastidores",
+    description: "Mostre o cuidado por trás da venda",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.45,
+    build: (s) => [
+      badge({ text: s.phrases.backstage.title, shape: "pill", bg: "none" }, at([0.5, 0.16, 1], [0.5, 0.08, 0.85])),
+      headline({ text: wrap(s.phrases.backstage.text, 24), font: "inter", size: 56, style: "glass" }, at([0.5, 0.64, 1], [0.5, 0.64, 0.85])),
+      list({ text: s.phrases.backstage.chips, style: "chips", bg: "light", color: "auto" }, at([0.5, 0.76, 0.85], [0.5, 0.8, 0.72])),
+    ],
+  },
+  {
+    id: "visite",
+    category: "loja",
+    name: "Visite a Loja",
+    description: "Horários e convite para a loja",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.5,
+    build: () => [
+      notify({ title: "Estamos abertos ✅", text: "Seg a sex 9h às 19h • Sáb 9h às 14h", app: "{loja}" }, at([0.5, 0.2, 1], [0.5, 0.12, 0.85])),
+      headline({ text: "VEM PRA\nLOJA!", font: "unbounded", size: 110, style: "neon", color: "primary" }, at([0.5, 0.5, 1], [0.5, 0.46, 0.82])),
+      list({ text: "Atendimento personalizado\nTeste antes de levar\nEstacionamento fácil", style: "checks", bg: "dark", color: "auto", accent: "accent", align: "left" }, at([0.5, 0.66, 0.9], [0.5, 0.7, 0.78])),
+      cta({ text: "COMO CHEGAR", style: "link", icon: "link" }, at([0.5, 0.8, 0.85], [0.5, 0.88, 0.72])),
+    ],
+  },
+  {
+    id: "entregue",
+    category: "loja",
+    name: "Entregue ✅",
+    description: "Foto do cliente recebendo o pedido",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.35,
+    build: () => [
+      headline({ text: "ENTREGUE ✅", font: "unbounded", size: 92, style: "neon", color: "primary" }, at([0.5, 0.17, 1], [0.5, 0.1, 0.82])),
+      headline({ text: "Mais um cliente feliz 💖", font: "inter", size: 52, style: "glass" }, at([0.5, 0.7, 1], [0.5, 0.74, 0.85])),
+      cta({ text: "PEÇA O SEU TAMBÉM", style: "gradient", icon: "direct" }, at([0.5, 0.79, 0.9], [0.5, 0.86, 0.76])),
+    ],
+  },
+  {
+    id: "frete",
+    category: "loja",
+    name: "Enviamos para Todo Brasil",
+    description: "Entrega, frete e retirada",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.5,
+    build: (s) => [
+      notify({ title: "Pedido enviado 📦", text: "Seu {titulo} já está a caminho!", app: "{loja}" }, at([0.5, 0.2, 1], [0.5, 0.12, 0.85])),
+      headline({ text: "ENVIAMOS PARA\nTODO BRASIL", font: "sora", size: 84, style: "shadow" }, at([0.5, 0.52, 1], [0.5, 0.48, 0.82])),
+      list({ text: "Frete grátis\nEntrega em mãos\nRetirada na loja", style: "glass" }, at([0.5, 0.64, 0.85], [0.5, 0.64, 0.72])),
+      cta({ text: s.phrases.ctas[0], style: "gradient", icon: "direct" }, at([0.5, 0.75, 0.9], [0.5, 0.8, 0.76])),
+    ],
+  },
+  {
+    id: "kit",
+    category: "oferta",
+    name: "Combo / Kit",
+    description: "Três fotos de um kit com brinde",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.2,
+    collage: 3,
+    build: (s) => [
+      badge({ text: s.phrases.kit.badge, shape: "sticker" }, at([0.8, 0.15, 0.85], [0.84, 0.15, 0.66], undefined, 10)),
+      headline({ text: s.phrases.kit.title, font: "sora", size: 64, style: "glass" }, at([0.5, 0.56, 1], [0.5, 0.56, 0.85])),
+      price({ style: "card", label: "" }, at([0.5, 0.76, 0.85], [0.5, 0.8, 0.7])),
+    ],
+  },
+  {
+    id: "troca",
+    category: "oferta",
+    name: "Troque seu Usado",
+    description: "Seu aparelho usado como entrada",
+    stores: ["iphone", "celulares", "xiaomi"],
+    layout: "cover",
+    bg: "dark",
+    shade: 0.5,
+    build: (s) => [
+      badge({ text: "ACEITAMOS\nSEU USADO", shape: "sticker" }, at([0.78, 0.18, 0.95], [0.82, 0.16, 0.72], undefined, 10)),
+      headline({ text: s.id === "iphone" ? "TROQUE SEU\nIPHONE" : "TROQUE SEU\nCELULAR", font: "sora", size: 100, style: "shadow" }, at([0.5, 0.48, 1], [0.5, 0.42, 0.82])),
+      list({ text: "Avaliação na hora\nSeu usado vale como entrada\nSaia hoje com um novo", style: "checks", bg: "dark", color: "auto", accent: "accent", align: "left" }, at([0.5, 0.62, 0.9], [0.5, 0.62, 0.78])),
+      cta({ text: "AVALIE SEU USADO", style: "gradient", icon: "whatsapp" }, at([0.5, 0.76, 0.92], [0.5, 0.82, 0.78])),
+    ],
+  },
+  {
+    id: "bateria",
+    category: "produto",
+    name: "Saúde da Bateria",
+    description: "Barra de bateria + detalhes do aparelho",
+    stores: ["iphone", "celulares"],
+    layout: "cover",
+    bg: "dark",
+    shade: 0.5,
+    build: () => [
+      headline({ text: "{titulo}", size: 96, style: "plain" }, at([0.5, 0.47, 1], [0.5, 0.4, 0.82])),
+      stock({ text: "Saúde da bateria", percent: 100, caption: "{n}%", theme: "light" }, at([0.5, 0.57, 1], [0.5, 0.53, 0.85])),
+      list({ style: "glass" }, at([0.5, 0.66, 0.85], [0.5, 0.64, 0.72])),
+      price({ style: "glass", label: "" }, at([0.5, 0.78, 0.82], [0.5, 0.82, 0.68])),
+    ],
+  },
+  {
+    id: "comparativo",
+    category: "colagem",
+    name: "Comparativo VS",
+    description: "Dois modelos lado a lado",
+    stores: ["iphone", "celulares", "xiaomi"],
+    layout: "cover",
+    bg: "dark",
+    shade: 0.2,
+    collage: 2,
+    build: (s) => [
+      headline({ text: s.phrases.topPicks.labels[1], font: "inter", size: 70, style: "neon", color: "#E9F25A", uppercase: true }, at([0.5, 0.42, 1], [0.5, 0.42, 0.85])),
+      badge({ text: "VS", shape: "ring" }, at([0.5, 0.5, 0.75], [0.5, 0.5, 0.62])),
+      headline({ text: s.phrases.topPicks.labels[2], font: "inter", size: 70, style: "neon", color: "#E9F25A", uppercase: true }, at([0.5, 0.58, 1], [0.5, 0.58, 0.85])),
+      cta({ text: "QUAL VOCÊ ESCOLHE?", style: "link", icon: "direct" }, at([0.5, 0.88, 0.85], [0.5, 0.94, 0.7])),
+    ],
+  },
+  {
+    id: "acessorios",
+    category: "colagem",
+    name: "Acessórios",
+    description: "Capinhas, películas, carregadores",
+    stores: ["iphone", "celulares", "xiaomi", "assistencia"],
+    layout: "cover",
+    bg: "dark",
+    shade: 0.2,
+    collage: 4,
+    build: (s) => [
+      ribbon({ text: "ACESSÓRIOS", style: "gradient" }, at([0.5, 0.5, 1], [0.5, 0.5, 0.88], undefined, -4)),
+      list({ text: "Capinhas\nPelículas\nCarregadores\nFones", style: "chips", bg: "light", color: "auto" }, at([0.5, 0.79, 0.82], [0.5, 0.83, 0.7])),
+      cta({ text: s.phrases.ctas[0], style: "gradient", icon: "direct" }, at([0.5, 0.87, 0.8], [0.5, 0.93, 0.66])),
+    ],
+  },
+  {
+    id: "diagnostico",
+    category: "oferta",
+    name: "Seu Celular Está Assim?",
+    description: "Lista de defeitos + orçamento",
+    stores: ["assistencia"],
+    layout: "cover",
+    bg: "dark",
+    shade: 0.55,
+    build: (s) => [
+      badge({ text: "ORÇAMENTO\nGRÁTIS", shape: "sticker" }, at([0.78, 0.18, 0.92], [0.82, 0.16, 0.7], undefined, 10)),
+      headline({ text: "SEU CELULAR\nESTÁ ASSIM?", size: 100, style: "shadow" }, at([0.5, 0.42, 1], [0.5, 0.38, 0.82])),
+      list({ text: "Tela trincada\nBateria viciada\nNão carrega\nCaiu na água", style: "checks", bg: "dark", color: "auto", accent: "accent", align: "left" }, at([0.5, 0.6, 0.95], [0.5, 0.62, 0.8])),
+      cta({ text: s.phrases.ctas[1] ?? "MANDA FOTO DO APARELHO", style: "gradient", icon: "whatsapp" }, at([0.5, 0.78, 0.9], [0.5, 0.86, 0.76])),
+    ],
+  },
+  {
+    id: "pronto",
+    category: "loja",
+    name: "Aparelho Pronto",
+    description: "Avise que o reparo ficou pronto",
+    stores: ["assistencia"],
+    layout: "cover",
+    bg: "dark",
+    shade: 0.45,
+    build: () => [
+      notify({ title: "Seu aparelho está pronto ✅", text: "{servico} no {aparelho} finalizado com garantia.", app: "{loja}" }, at([0.5, 0.2, 1], [0.5, 0.12, 0.85])),
+      headline({ text: "PRONTO!", font: "unbounded", size: 130, style: "neon", color: "primary" }, at([0.5, 0.5, 1], [0.5, 0.46, 0.82])),
+      headline({ text: "{garantia}", font: "inter", size: 50, style: "glass" }, at([0.5, 0.6, 1], [0.5, 0.58, 0.85])),
+      cta({ text: "PODE VIR BUSCAR", style: "gradient", icon: "arrow" }, at([0.5, 0.75, 0.9], [0.5, 0.8, 0.76])),
+    ],
+  },
+  {
+    id: "provador",
+    category: "colagem",
+    name: "Frente e Costas",
+    description: "Duas fotos do look no provador",
+    stores: ["roupas"],
+    layout: "cover",
+    bg: "dark",
+    shade: 0.15,
+    collage: 2,
+    build: () => [
+      badge({ text: "FRENTE", shape: "pill", bg: "none" }, at([0.2, 0.135, 0.85], [0.18, 0.06, 0.7])),
+      badge({ text: "COSTAS", shape: "pill", bg: "none" }, at([0.2, 0.565, 0.85], [0.18, 0.55, 0.7])),
+      headline({ text: "{titulo}", font: "inter", size: 56, style: "glass" }, at([0.5, 0.5, 1], [0.5, 0.5, 0.85])),
+      price({ style: "card", label: "" }, at([0.76, 0.82, 0.68], [0.78, 0.86, 0.54], undefined, 4)),
+    ],
+  },
+  {
+    id: "medidas",
+    category: "produto",
+    name: "Tabela de Medidas",
+    description: "Tamanhos e medidas da peça",
+    stores: ["roupas"],
+    layout: "cover",
+    bg: "dark",
+    shade: 0.6,
+    build: (s) => [
+      headline({ text: "{titulo}", font: "inter", size: 56, style: "glass" }, at([0.5, 0.2, 1], [0.5, 0.11, 0.85])),
+      headline({ text: "TABELA DE MEDIDAS", font: "sora", size: 60, style: "glass" }, at([0.5, 0.35, 1], [0.5, 0.27, 0.85])),
+      list({ text: "P | 36 a 38\nM | 40 a 42\nG | 44 a 46\nGG | 48 a 50", style: "table", bg: "none" }, at([0.5, 0.52, 1], [0.5, 0.52, 0.85])),
+      cta({ text: s.phrases.ctas[0], style: "gradient", icon: "direct" }, at([0.5, 0.7, 0.9], [0.5, 0.8, 0.76])),
+    ],
+  },
+  {
+    id: "combina",
+    category: "colagem",
+    name: "3 Formas de Usar",
+    description: "Uma peça, três combinações",
+    stores: ["roupas"],
+    layout: "cover",
+    bg: "dark",
+    shade: 0.15,
+    collage: 3,
+    build: () => [
+      headline({ text: "3 FORMAS DE USAR", font: "montserrat", size: 62, style: "box", bg: "#0B0B0F", color: "#FFE94D" }, at([0.5, 0.066, 1], [0.5, 0.06, 0.88])),
+      headline({ text: "DIA A DIA", font: "inter", size: 64, style: "neon", color: "#F9A8D4" }, at([0.72, 0.51, 1], [0.72, 0.505, 0.85])),
+      headline({ text: "TRABALHO", font: "inter", size: 52, style: "neon", color: "#F9A8D4" }, at([0.25, 0.625, 1], [0.25, 0.625, 0.85])),
+      headline({ text: "NOITE", font: "inter", size: 52, style: "neon", color: "#F9A8D4" }, at([0.75, 0.625, 1], [0.75, 0.625, 0.85])),
+      badge({ text: "{titulo}", shape: "pill", bg: "#16161C" }, at([0.5, 0.875, 1.2], [0.5, 0.93, 1])),
+    ],
+  },
+  {
+    id: "exame",
+    category: "oferta",
+    name: "Exame de Vista",
+    description: "Convite para exame e lentes",
+    stores: ["oculos"],
+    layout: "cover",
+    bg: "dark",
+    shade: 0.55,
+    build: (s) => [
+      headline({ text: "EXAME DE\nVISTA GRÁTIS", font: "sora", size: 100, style: "shadow" }, at([0.5, 0.42, 1], [0.5, 0.36, 0.82])),
+      list({ text: "Na compra das lentes\nResultado na hora\nAgende pelo WhatsApp", style: "checks", bg: "dark", color: "auto", accent: "accent", align: "left" }, at([0.5, 0.58, 0.95], [0.5, 0.58, 0.8])),
+      cta({ text: s.phrases.ctas[0], style: "gradient", icon: "whatsapp" }, at([0.5, 0.74, 0.92], [0.5, 0.8, 0.78])),
+    ],
+  },
+  {
+    id: "formato",
+    category: "colagem",
+    name: "Óculos pro seu Rosto",
+    description: "Qual armação combina com você",
+    stores: ["oculos"],
+    layout: "cover",
+    bg: "dark",
+    shade: 0.15,
+    collage: 3,
+    build: () => [
+      headline({ text: "QUAL COMBINA COM SEU ROSTO?", font: "montserrat", size: 50, style: "box", bg: "#0B0B0F", color: "#FFE94D" }, at([0.5, 0.066, 1], [0.5, 0.06, 0.88])),
+      headline({ text: "ROSTO REDONDO", font: "inter", size: 60, style: "neon", color: "#E9F25A" }, at([0.68, 0.51, 1], [0.7, 0.505, 0.85])),
+      headline({ text: "QUADRADO", font: "inter", size: 50, style: "neon", color: "#E9F25A" }, at([0.25, 0.625, 1], [0.25, 0.625, 0.85])),
+      headline({ text: "OVAL", font: "inter", size: 50, style: "neon", color: "#E9F25A" }, at([0.75, 0.625, 1], [0.75, 0.625, 0.85])),
+      badge({ text: "PROVE NA LOJA", shape: "pill", bg: "#16161C" }, at([0.5, 0.875, 1.2], [0.5, 0.93, 1])),
+    ],
+  },
+  {
+    id: "sol",
+    category: "produto",
+    name: "Verão com Estilo",
+    description: "Óculos de sol com proteção UV",
+    stores: ["oculos"],
+    layout: "cover",
+    bg: "dark",
+    shade: 0.4,
+    build: (s) => [
+      headline({ text: "Verão com estilo", font: "vibes", size: 150, color: "light", style: "shadow" }, at([0.5, 0.18, 1], [0.5, 0.11, 0.72])),
+      badge({ text: "UV400", shape: "ring" }, at([0.8, 0.32, 0.8], [0.84, 0.28, 0.62], undefined, 10)),
+      headline({ text: "{titulo}", font: "inter", size: 52, style: "glass" }, at([0.5, 0.66, 1], [0.5, 0.66, 0.85])),
+      price({ style: "glass", label: "" }, at([0.5, 0.77, 0.85], [0.5, 0.82, 0.7])),
+      cta({ text: s.phrases.ctas[1] ?? s.phrases.ctas[0], style: "link", icon: "arrow" }, at([0.5, 0.87, 0.78], [0.5, 0.95, 0.6])),
+    ],
+  },
+  {
+    id: "notas",
+    category: "produto",
+    name: "Pirâmide Olfativa",
+    description: "Notas de saída, corpo e fundo",
+    stores: ["perfumes"],
+    layout: "arch",
+    bg: "dark",
+    shade: 0,
+    build: () => [
+      headline({ text: "{sub}", font: "inter", size: 34, letterSpacing: 14, uppercase: true, color: "accent" }, at([0.5, 0.115, 1], [0.5, 0.05, 0.8])),
+      headline({ text: "{titulo}", font: "playfair", size: 104, color: "light" }, at([0.5, 0.7, 1], [0.5, 0.74, 0.72])),
+      list({ text: "Saída | Bergamota\nCorpo | Pimenta rosa\nFundo | Âmbar", style: "table", bg: "none" }, at([0.5, 0.82, 0.8], [0.5, 0.87, 0.62])),
+    ],
+  },
+  {
+    id: "presente",
+    category: "oferta",
+    name: "Presente Perfeito",
+    description: "Embalagem de presente + preço",
+    stores: ["perfumes", "roupas", "oculos"],
+    layout: "cover",
+    bg: "dark",
+    shade: 0.4,
+    build: (s) => [
+      headline({ text: "Presente perfeito", font: "vibes", size: 140, color: "light", style: "shadow" }, at([0.5, 0.18, 1], [0.5, 0.11, 0.72])),
+      badge({ text: "EMBALAGEM\nGRÁTIS", shape: "sticker" }, at([0.78, 0.33, 0.85], [0.82, 0.28, 0.66], undefined, 10)),
+      headline({ text: "{titulo}", font: "playfair", size: 80, style: "shadow" }, at([0.5, 0.66, 1], [0.5, 0.66, 0.8])),
+      price({ style: "card", label: "" }, at([0.5, 0.77, 0.82], [0.5, 0.82, 0.68])),
+      cta({ text: s.phrases.ctas[2] ?? s.phrases.ctas[0], style: "link", icon: "direct" }, at([0.5, 0.87, 0.78], [0.5, 0.95, 0.6])),
+    ],
+  },
+  {
+    id: "fixacao",
+    category: "produto",
+    name: "Fixação e Projeção",
+    description: "Barra de fixação + detalhes",
+    stores: ["perfumes"],
+    layout: "cover",
+    bg: "dark",
+    shade: 0.5,
+    build: () => [
+      headline({ text: "{titulo}", font: "playfair", size: 110, color: "light", style: "shadow" }, at([0.5, 0.45, 1], [0.5, 0.38, 0.8])),
+      stock({ text: "Fixação", percent: 92, caption: "8h+", theme: "light" }, at([0.5, 0.56, 1], [0.5, 0.52, 0.85])),
+      list({ text: "Alta fixação\nProjeção marcante\nDia e noite", style: "glass" }, at([0.5, 0.65, 0.85], [0.5, 0.63, 0.72])),
+      price({ style: "glass", label: "" }, at([0.5, 0.77, 0.82], [0.5, 0.82, 0.68])),
+    ],
+  },
+  {
     id: "minimal",
+    category: "produto",
     name: "Minimal Elegante",
     description: "Arco, tipografia fina e preço discreto",
     stores: "all",
@@ -403,6 +853,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "ficha",
+    category: "produto",
     name: "Ficha Técnica",
     description: "Especificações com check + preço",
     stores: ["iphone", "celulares", "xiaomi"],
@@ -420,6 +871,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "seminovo",
+    category: "produto",
     name: "Seminovo Premium",
     description: "Título elegante, selos e preço em card",
     stores: ["iphone", "celulares"],
@@ -436,6 +888,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "servico",
+    category: "oferta",
     name: "Serviço do Dia",
     description: "Serviço, aparelho, garantia e preço",
     stores: ["assistencia"],
@@ -453,6 +906,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "orcamento",
+    category: "oferta",
     name: "Orçamento Grátis",
     description: "Chamada para orçamento no WhatsApp",
     stores: ["assistencia"],
@@ -468,6 +922,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "look",
+    category: "produto",
     name: "Look do Dia",
     description: "Título cursivo, peças e preço",
     stores: ["roupas"],
@@ -484,6 +939,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "colecao",
+    category: "produto",
     name: "Nova Coleção",
     description: "Arco elegante com chamada de coleção",
     stores: ["roupas", "oculos", "perfumes"],
@@ -498,6 +954,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "oculos",
+    category: "produto",
     name: "Óculos em Destaque",
     description: "Marca, modelo, lentes e preço",
     stores: ["oculos"],
@@ -515,6 +972,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "perfume",
+    category: "produto",
     name: "Fragrância",
     description: "Elegante: marca, notas e preço",
     stores: ["perfumes"],
@@ -531,6 +989,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "global",
+    category: "produto",
     name: "Versão Global",
     description: "Selo global, specs e preço em destaque",
     stores: ["xiaomi"],

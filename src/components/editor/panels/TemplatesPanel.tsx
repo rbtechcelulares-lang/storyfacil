@@ -2,9 +2,9 @@
 
 import clsx from "clsx";
 import { Flame } from "lucide-react";
-import { useEffect, useMemo, useReducer, useRef } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { slotFor } from "@/lib/elements";
-import { getTemplate, templatesFor, type Template } from "@/lib/templates";
+import { CATEGORIES, getTemplate, templatesFor, type Template, type TemplateCategory } from "@/lib/templates";
 import { FORMATS, type Design, type El } from "@/lib/types";
 import { useAssets } from "@/store/assets";
 import { useEditor } from "@/store/editor";
@@ -128,6 +128,9 @@ export function TemplatesPanel({ onApplied }: { onApplied?: () => void }) {
   const all = useMemo(() => templatesFor(store), [store]);
   const hot = useMemo(() => store.featured.slice(0, 6).map((id) => all.find((t) => t.id === id)).filter((t): t is Template => !!t), [store, all]);
   const rest = useMemo(() => all.filter((t) => !hot.includes(t)), [all, hot]);
+  const [cat, setCat] = useState<TemplateCategory | "todos">("todos");
+  const shown = cat === "todos" ? rest : all.filter((t) => (t.category ?? "produto") === cat);
+  const count = (c: TemplateCategory) => all.filter((t) => (t.category ?? "produto") === c).length;
   const ordered = useMemo(() => [...hot, ...rest], [hot, rest]);
   const thumb = useThumbs(ordered);
   const pick = (t: Template) => {
@@ -155,8 +158,25 @@ export function TemplatesPanel({ onApplied }: { onApplied?: () => void }) {
 
       <section>
         <h3 className="mb-2 text-[12px] font-bold uppercase tracking-wider text-zinc-400">Todos os modelos · {all.length}</h3>
+        <div className="no-scrollbar -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4">
+          <button
+            onClick={() => setCat("todos")}
+            className={clsx("h-8 shrink-0 rounded-full border px-3 text-[12px] font-bold", cat === "todos" ? "border-transparent bg-zinc-900 text-white" : "border-zinc-200 bg-white text-zinc-600")}
+          >
+            Todos
+          </button>
+          {CATEGORIES.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => setCat(c.id)}
+              className={clsx("h-8 shrink-0 rounded-full border px-3 text-[12px] font-bold", cat === c.id ? "border-transparent bg-zinc-900 text-white" : "border-zinc-200 bg-white text-zinc-600")}
+            >
+              {c.label} <span className="opacity-60">{count(c.id)}</span>
+            </button>
+          ))}
+        </div>
         <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-3">
-          {rest.map((t) => (
+          {shown.map((t) => (
             <Card key={t.id} t={t} src={thumb(t.id)} active={current === t.id} onPick={() => pick(t)} />
           ))}
         </div>

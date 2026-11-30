@@ -308,7 +308,7 @@ export function Inspector() {
             <Label hint={linkedHint("text") ?? "um item por linha"}>Itens</Label>
             <TextArea ref={textRef} rows={3} value={el.text} onChange={(e) => up({ text: e.target.value })} />
           </div>
-          <Options<"checks" | "chips" | "bullets" | "glass">
+          <Options<"checks" | "chips" | "bullets" | "glass" | "table">
             label="Estilo"
             value={el.style}
             onChange={(style) => up({ style })}
@@ -317,8 +317,10 @@ export function Inspector() {
               ["chips", "Etiquetas"],
               ["checks", "Com check"],
               ["bullets", "Pontos"],
+              ["table", "Tabela de preços"],
             ]}
           />
+          {el.style === "table" && <p className="-mt-3 text-[12px] text-zinc-500">Uma linha por item, separando nome e valor com | (ex.: iPhone 13 | R$ 2.799)</p>}
           <Options<"left" | "center">
             label="Alinhar"
             value={el.align}
@@ -379,7 +381,11 @@ export function Inspector() {
             <Label>Texto</Label>
             <Input ref={textRef as never} value={el.text} onChange={(e) => up({ text: e.target.value })} />
           </div>
-          <Slider label="Quanto já vendeu" value={el.percent} min={5} max={100} step={1} onChange={(percent) => up({ percent })} format={(v) => `${v}%`} />
+          <div>
+            <Label hint="{n} = porcentagem">Texto da direita</Label>
+            <Input value={el.caption ?? "{n}% vendido"} onChange={(e) => up({ caption: e.target.value })} />
+          </div>
+          <Slider label="Porcentagem" value={el.percent} min={5} max={100} step={1} onChange={(percent) => up({ percent })} format={(v) => `${v}%`} />
           <ThemePicker value={el.theme} onChange={(theme) => up({ theme })} />
         </>
       )}
@@ -395,6 +401,38 @@ export function Inspector() {
             <Input value={el.time} onChange={(e) => up({ time: e.target.value.replace(/[^\d:]/g, "") })} />
           </div>
           <ThemePicker value={el.theme} onChange={(theme) => up({ theme })} />
+        </>
+      )}
+
+      {el.kind === "poll" && (
+        <>
+          <div>
+            <Label hint={linkedHint("question")}>Pergunta</Label>
+            <Input ref={textRef as never} value={el.question} onChange={(e) => up({ question: e.target.value })} />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label>Opção 1</Label>
+              <Input value={el.a} onChange={(e) => up({ a: e.target.value })} />
+            </div>
+            <div>
+              <Label>Opção 2</Label>
+              <Input value={el.b} onChange={(e) => up({ b: e.target.value })} />
+            </div>
+          </div>
+        </>
+      )}
+
+      {el.kind === "question" && (
+        <>
+          <div>
+            <Label hint={linkedHint("title")}>Pergunta da caixinha</Label>
+            <Input ref={textRef as never} value={el.title} onChange={(e) => up({ title: e.target.value })} />
+          </div>
+          <div>
+            <Label>Texto do campo</Label>
+            <Input value={el.placeholder} onChange={(e) => up({ placeholder: e.target.value })} />
+          </div>
         </>
       )}
 

@@ -21,7 +21,9 @@ import type {
   ListEl,
   LogoEl,
   NotifyEl,
+  PollEl,
   PriceEl,
+  QuestionEl,
   RibbonEl,
   StockEl,
   Theme,
@@ -781,6 +783,8 @@ function renderList(el: ListEl, ctx: RenderCtx): Rendered {
   const size = 40;
   const bg = resolveColor(el.bg, p);
 
+  if (el.style === "table") return renderTable(items, el, ctx);
+
   if (el.style === "chips" || el.style === "glass") {
     const isGlass = el.style === "glass";
     const chipBg = isGlass ? "rgba(14,14,20,0.46)" : (bg ?? p.primary);
@@ -993,7 +997,7 @@ function renderStock(el: StockEl, ctx: RenderCtx): Rendered {
   const pad = 36;
   const pct = Math.max(0, Math.min(100, el.percent));
   const label = `🔥 ${el.text || "Últimas unidades"}`;
-  const right = `${Math.round(pct)}% vendido`;
+  const right = (el.caption || "{n}% vendido").replace("{n}", String(Math.round(pct)));
   const mL = measure(label, { family: UI_FONT.family, weight: UI_FONT.bold, size: 38, lineHeight: 1 });
   const mR = measure(right, { family: UI_FONT.family, weight: UI_FONT.semibold, size: 28, lineHeight: 1 });
   const barH = 26;
@@ -1085,6 +1089,138 @@ function renderCountdown(el: CountdownEl, ctx: RenderCtx): Rendered {
   };
 }
 
+/** Tabela de preços: "nome | valor" por linha, em card de vidro */
+function renderTable(items: string[], el: ListEl, ctx: RenderCtx): Rendered {
+  const stops = gradStops(ctx.palette);
+  const card = el.bg === "none" ? glass("glass") : el.bg === "light" ? glass("light") : glass("dark");
+  const W = 900;
+  const padX = 44;
+  const padY = 32;
+  const rowH = 96;
+  const rows = items.map((t) => {
+    const [l, ...r] = t.split("|");
+    return { left: l.trim(), right: r.join("|").trim() };
+  });
+  const h = padY * 2 + rows.length * rowH - 8;
+  const priceStops = card.text === "#111114" ? stops : [stops[0], "#FFFFFF"];
+  return {
+    w: W,
+    h,
+    node: (
+      <>
+        <Rect width={W} height={h} cornerRadius={40} fill={card.fill} stroke={card.stroke} strokeWidth={card.strokeWidth} listening={false} {...softShadow} />
+        {rows.map((r, i) => {
+          const y = padY + i * rowH;
+          const mR = measure(r.right || " ", { family: "Inter", weight: "800", size: 46, lineHeight: 1 });
+          const leftMax = W - padX * 2 - mR.width - 24;
+          const mL = measure(r.left || " ", { family: UI_FONT.family, weight: UI_FONT.semibold, size: 42, lineHeight: 1 });
+          const ls = Math.min(42, (42 * leftMax) / Math.max(1, mL.width));
+          return (
+            <Group key={i} listening={false}>
+              {i > 0 && <Rect x={padX} y={y - 4} width={W - padX * 2} height={2} fill={card.track} />}
+              <Text x={padX} y={y + (rowH - 8 - ls) / 2} text={r.left} fontFamily={UI_FONT.family} fontStyle={UI_FONT.semibold} fontSize={ls} lineHeight={1} fill={card.text} />
+              {r.right && (
+                <Text
+                  x={W - padX - mR.width}
+                  y={y + (rowH - 8 - 46) / 2}
+                  text={r.right}
+                  fontFamily="Inter"
+                  fontStyle="800"
+                  fontSize={46}
+                  lineHeight={1}
+                  {...gradProps(mR.width, 46, priceStops, "x")}
+                />
+              )}
+            </Group>
+          );
+        })}
+      </>
+    ),
+  };
+}
+
+/** Enquete estilo Instagram: pergunta + duas opções */
+function renderPoll(el: PollEl, ctx: RenderCtx): Rendered {
+  const stops = gradStops(ctx.palette);
+  const W = 820;
+  const pad = 38;
+  const q = (el.question || " ").trim();
+  const mQ = measure(q, { family: UI_FONT.family, weight: "800", size: 46, lineHeight: 1.2, width: W - pad * 2 });
+  const optH = 104;
+  const gap = 18;
+  const qH = mQ.height + 34;
+  const h = qH + pad + optH * 2 + gap + pad;
+  const opt = (label: string, y: number, i: number) => {
+    const m = measure(label || " ", { family: UI_FONT.family, weight: "800", size: 40, lineHeight: 1 });
+    return (
+      <Group key={i} y={y} listening={false}>
+        <Rect x={pad} width={W - pad * 2} height={optH} cornerRadius={24} fill="#F2F2F6" />
+        <Text
+          x={pad}
+          y={(optH - m.height) / 2 + 2}
+          width={W - pad * 2}
+          align="center"
+          text={label}
+          fontFamily={UI_FONT.family}
+          fontStyle="800"
+          fontSize={40}
+          lineHeight={1}
+          {...gradProps(W - pad * 2, 40, stops, "x")}
+        />
+      </Group>
+    );
+  };
+  return {
+    w: W,
+    h,
+    node: (
+      <>
+        <Rect width={W} height={h} cornerRadius={40} fill="#FFFFFF" listening={false} {...softShadow} />
+        <Rect width={W} height={qH + pad - 6} cornerRadius={[40, 40, 0, 0]} {...gradProps(W, qH, stops, "x")} listening={false} />
+        <Text x={pad} y={pad - 4} width={W - pad * 2} align="center" text={q} fontFamily={UI_FONT.family} fontStyle="800" fontSize={46} lineHeight={1.2} fill="#FFFFFF" wrap="word" listening={false} />
+        {opt(el.a, qH + pad + 4, 0)}
+        {opt(el.b, qH + pad + 4 + optH + gap, 1)}
+      </>
+    ),
+  };
+}
+
+/** Caixinha de perguntas estilo Instagram */
+function renderQuestion(el: QuestionEl, ctx: RenderCtx): Rendered {
+  const stops = gradStops(ctx.palette);
+  const W = 800;
+  const pad = 40;
+  const t = (el.title || " ").trim();
+  const mT = measure(t, { family: UI_FONT.family, weight: "800", size: 46, lineHeight: 1.2, width: W - pad * 2 });
+  const fieldH = 110;
+  const h = pad + mT.height + 30 + fieldH + pad;
+  return {
+    w: W,
+    h,
+    node: (
+      <>
+        <Rect width={W} height={h} cornerRadius={40} {...gradProps(W, h, stops)} listening={false} shadowColor={stops[1]} shadowOpacity={0.35} shadowBlur={34} shadowOffsetY={12} />
+        <Text x={pad} y={pad} width={W - pad * 2} align="center" text={t} fontFamily={UI_FONT.family} fontStyle="800" fontSize={46} lineHeight={1.2} fill="#FFFFFF" wrap="word" listening={false} />
+        <Rect x={pad} y={pad + mT.height + 30} width={W - pad * 2} height={fieldH} cornerRadius={26} fill="rgba(255,255,255,0.94)" listening={false} />
+        <Text
+          x={pad}
+          y={pad + mT.height + 30}
+          width={W - pad * 2}
+          height={fieldH}
+          align="center"
+          verticalAlign="middle"
+          text={el.placeholder || "Digite algo..."}
+          fontFamily={UI_FONT.family}
+          fontStyle={UI_FONT.semibold}
+          fontSize={36}
+          fill="#9A9AA6"
+          listening={false}
+        />
+      </>
+    ),
+  };
+}
+
 /* ================================================================== emoji, png, logo */
 
 function renderEmoji(el: EmojiEl): Rendered {
@@ -1166,5 +1302,9 @@ export function renderEl(el: El, ctx: RenderCtx): Rendered {
       return renderStock(el, ctx);
     case "countdown":
       return renderCountdown(el, ctx);
+    case "poll":
+      return renderPoll(el, ctx);
+    case "question":
+      return renderQuestion(el, ctx);
   }
 }

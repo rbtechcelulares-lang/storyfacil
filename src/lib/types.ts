@@ -29,7 +29,9 @@ export type ElKind =
   | "notify"
   | "chat"
   | "stock"
-  | "countdown";
+  | "countdown"
+  | "poll"
+  | "question";
 
 type Base = {
   id: string;
@@ -115,7 +117,8 @@ export type ListEl = Base & {
   kind: "list";
   /** um item por linha */
   text: string;
-  style: "checks" | "chips" | "bullets" | "glass";
+  /** "table": uma linha por item no formato "nome | valor" */
+  style: "checks" | "chips" | "bullets" | "glass" | "table";
   bg: ColorRef;
   color: ColorRef;
   accent: ColorRef;
@@ -152,6 +155,8 @@ export type StockEl = Base & {
   kind: "stock";
   text: string;
   percent: number;
+  /** texto da direita; {n} = porcentagem (padrão "{n}% vendido") */
+  caption?: string;
   theme: Theme;
   accent: ColorRef;
 };
@@ -165,7 +170,24 @@ export type CountdownEl = Base & {
   accent: ColorRef;
 };
 
+/** Enquete estilo Instagram */
+export type PollEl = Base & {
+  kind: "poll";
+  question: string;
+  a: string;
+  b: string;
+};
+
+/** Caixinha de perguntas estilo Instagram */
+export type QuestionEl = Base & {
+  kind: "question";
+  title: string;
+  placeholder: string;
+};
+
 export type El =
+  | PollEl
+  | QuestionEl
   | HeadlineEl
   | PriceEl
   | BadgeEl

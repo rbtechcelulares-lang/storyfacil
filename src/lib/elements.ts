@@ -3,6 +3,8 @@ import type {
   ChatEl,
   CountdownEl,
   NotifyEl,
+  PollEl,
+  QuestionEl,
   StockEl,
   CtaEl,
   El,
@@ -217,6 +219,18 @@ export function countdown(p: Partial<CountdownEl> = {}, pl: Placement = center):
   return { id: uid(), kind: "countdown", label: "A OFERTA ACABA EM", time: "23:59:59", theme: "light", accent: "primary", rotation: 0, ...pl, ...p };
 }
 
+export function poll(p: Partial<PollEl> = {}, pl: Placement = center): PollEl {
+  const el: PollEl = { id: uid(), kind: "poll", question: "Qual você prefere?", a: "Opção 1", b: "Opção 2", rotation: 0, ...pl, ...p };
+  el.bind = binds({ question: el.question, a: el.a, b: el.b });
+  return el;
+}
+
+export function question(p: Partial<QuestionEl> = {}, pl: Placement = center): QuestionEl {
+  const el: QuestionEl = { id: uid(), kind: "question", title: "Me pergunte algo", placeholder: "Digite algo...", rotation: 0, ...pl, ...p };
+  el.bind = binds({ title: el.title });
+  return el;
+}
+
 /** Rótulo amigável de cada tipo de elemento. */
 export const KIND_LABEL: Record<El["kind"], string> = {
   headline: "Título",
@@ -232,4 +246,6 @@ export const KIND_LABEL: Record<El["kind"], string> = {
   chat: "Conversa",
   stock: "Estoque",
   countdown: "Contagem",
+  poll: "Enquete",
+  question: "Caixinha",
 };

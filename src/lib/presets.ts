@@ -19,6 +19,18 @@ export type Presets = {
   payments: string[];
   /** modelo "Mais Pedidos": título, nome de cada foto e pílula de rodapé */
   topPicks: { title: string; labels: [string, string, string]; pill: string };
+  /** tabela de preços/serviços: "nome | valor" por linha */
+  table: { title: string; rows: string };
+  /** dicas do especialista */
+  tips: { title: string; items: string };
+  /** bastidores */
+  backstage: { title: string; text: string; chips: string };
+  /** enquete */
+  poll: { question: string; a: string; b: string };
+  /** caixinha de perguntas */
+  ask: string;
+  /** combo / kit */
+  kit: { title: string; badge: string };
 };
 
 const PAY_BASE = ["PIX COM DESCONTO", "ATÉ 12X NO CARTÃO", "FRETE GRÁTIS", "ENTREGA EM MÃOS", "RETIRADA NA LOJA", "ACEITAMOS CARTÃO"];
@@ -81,6 +93,12 @@ export const PRESETS: Record<StoreTypeId, Presets> = {
     ],
     payments: [...PAY_BASE, "ACEITAMOS SEU IPHONE NA TROCA"],
     topPicks: { title: "OS MODELOS MAIS PEDIDOS", labels: ["IPHONE 13", "IPHONE 14", "IPHONE 15"], pill: "GARANTIA 6 MESES" },
+    table: { title: "TABELA DE HOJE", rows: "iPhone 13 128GB | R$ 2.799\niPhone 14 128GB | R$ 3.399\niPhone 15 128GB | R$ 4.299\niPhone 15 Pro 256GB | R$ 5.799" },
+    tips: { title: "DICA PARA SUA BATERIA", items: "Carregue entre 20% e 80%\nUse carregador de qualidade\nEvite calor excessivo" },
+    backstage: { title: "BASTIDORES", text: "Cada iPhone passa por 30 testes antes de chegar em você", chips: "Face ID\nBateria\nCâmeras\nTela" },
+    poll: { question: "Qual você escolheria?", a: "iPhone 14", b: "iPhone 15" },
+    ask: "Qual iPhone você procura?",
+    kit: { title: "COMBO COMPLETO", badge: "CAPA +\nPELÍCULA\nDE BRINDE" },
   },
   xiaomi: {
     headlines: [
@@ -134,6 +152,12 @@ export const PRESETS: Record<StoreTypeId, Presets> = {
     ],
     payments: PAY_BASE,
     topPicks: { title: "OS MODELOS MAIS PEDIDOS", labels: ["REDMI 13", "POCO X6", "NOTE 13 PRO"], pill: "VERSÃO GLOBAL" },
+    table: { title: "TABELA DE HOJE", rows: "Redmi 13 | R$ 1.199\nRedmi Note 13 | R$ 1.499\nPoco X6 | R$ 1.899\nNote 13 Pro | R$ 2.199" },
+    tips: { title: "DICA XIAOMI", items: "Ative o modo economia\nAtualize o HyperOS\nUse o carregador turbo original" },
+    backstage: { title: "BASTIDORES", text: "Conferimos versão global e lacre de cada aparelho", chips: "Versão Global\nPlay Store\nNFC" },
+    poll: { question: "Qual você escolheria?", a: "Redmi Note 13", b: "Poco X6" },
+    ask: "Qual Xiaomi você procura?",
+    kit: { title: "COMBO COMPLETO", badge: "CAPA +\nPELÍCULA\nDE BRINDE" },
   },
   celulares: {
     headlines: [
@@ -185,6 +209,12 @@ export const PRESETS: Record<StoreTypeId, Presets> = {
     ],
     payments: [...PAY_BASE, "ACEITAMOS SEU USADO"],
     topPicks: { title: "OS MODELOS MAIS PEDIDOS", labels: ["GALAXY A55", "MOTO G85", "REDMI NOTE 13"], pill: "GARANTIA DE 1 ANO" },
+    table: { title: "TABELA DE HOJE", rows: "Galaxy A15 | R$ 999\nMoto G54 | R$ 1.099\nRedmi Note 13 | R$ 1.499\nGalaxy A55 | R$ 2.199" },
+    tips: { title: "DICA PARA SEU CELULAR", items: "Use película e capinha\nNão carregue a noite toda\nFaça backup toda semana" },
+    backstage: { title: "BASTIDORES", text: "Cada aparelho é testado e higienizado antes da entrega", chips: "Tela\nBateria\nCâmeras\nSinal" },
+    poll: { question: "Qual você escolheria?", a: "Samsung", b: "Motorola" },
+    ask: "Qual celular você procura?",
+    kit: { title: "COMBO COMPLETO", badge: "CAPA +\nPELÍCULA\nDE BRINDE" },
   },
   assistencia: {
     headlines: [
@@ -238,6 +268,12 @@ export const PRESETS: Record<StoreTypeId, Presets> = {
     ],
     payments: ["PIX COM DESCONTO", "ATÉ 6X NO CARTÃO", "BUSCAMOS E ENTREGAMOS", "ORÇAMENTO GRÁTIS", "ACEITAMOS CARTÃO"],
     topPicks: { title: "OS SERVIÇOS MAIS PEDIDOS", labels: ["TROCA DE TELA", "BATERIA", "CONECTOR"], pill: "GARANTIA 90 DIAS" },
+    table: { title: "TABELA DE SERVIÇOS", rows: "Troca de tela | a partir de R$ 249\nTroca de bateria | R$ 179\nConector de carga | R$ 129\nVidro traseiro | R$ 199" },
+    tips: { title: "DICA DO TÉCNICO", items: "Celular molhou? Não ligue!\nBateria estufada: pare de usar\nPelícula 3D protege a tela" },
+    backstage: { title: "BASTIDORES DA BANCADA", text: "Reparo feito com peças de qualidade e teste completo", chips: "Diagnóstico\nReparo\nTeste final" },
+    poll: { question: "Já quebrou a tela do celular?", a: "Já 😅", b: "Nunca 🙏" },
+    ask: "Qual o problema do seu celular?",
+    kit: { title: "PACOTE PROTEÇÃO", badge: "PELÍCULA\n+ CAPA\nGRÁTIS" },
   },
   roupas: {
     headlines: [
@@ -292,6 +328,12 @@ export const PRESETS: Record<StoreTypeId, Presets> = {
     ],
     payments: [...PAY_BASE, "TROCA FÁCIL", "PROVA EM CASA"],
     topPicks: { title: "OS LOOKS MAIS PEDIDOS", labels: ["VESTIDO", "CONJUNTO", "CROPPED"], pill: "DO P AO GG" },
+    table: { title: "PREÇOS DA SEMANA", rows: "Vestido | R$ 189,90\nConjunto | R$ 229,90\nCropped | R$ 79,90\nCalça | R$ 159,90" },
+    tips: { title: "DICA DE ESTILO", items: "Peça neutra combina com tudo\nMonocromático alonga a silhueta\nAcessório muda o look" },
+    backstage: { title: "BASTIDORES", text: "Separando os pedidos de hoje com muito carinho 💖", chips: "Embalagem\nCheirinho\nBilhetinho" },
+    poll: { question: "Qual look você usaria?", a: "Look 1", b: "Look 2" },
+    ask: "Qual peça você quer ver?",
+    kit: { title: "LOOK COMPLETO", badge: "LEVE 3\nPAGUE 2" },
   },
   oculos: {
     headlines: [
@@ -343,6 +385,12 @@ export const PRESETS: Record<StoreTypeId, Presets> = {
     ],
     payments: [...PAY_BASE, "PARCELE SEM JUROS"],
     topPicks: { title: "OS MODELOS MAIS PEDIDOS", labels: ["AVIADOR", "QUADRADO", "REDONDO"], pill: "LENTES UV400" },
+    table: { title: "TABELA DE LENTES", rows: "Armação + lentes | R$ 399\nÓculos de sol | R$ 289\nLente antirreflexo | R$ 199\nFiltro luz azul | R$ 249" },
+    tips: { title: "DICA DE SAÚDE OCULAR", items: "Faça exame de vista todo ano\nUse óculos de sol com UV400\nDescanse a vista a cada 20 min" },
+    backstage: { title: "BASTIDORES DO LABORATÓRIO", text: "Suas lentes montadas e conferidas com precisão", chips: "Medição\nMontagem\nAjuste" },
+    poll: { question: "Qual combina mais com você?", a: "Aviador", b: "Redondo" },
+    ask: "Dúvidas sobre lentes ou armações?",
+    kit: { title: "COMBO ÓTICA", badge: "ARMAÇÃO\n+ LENTES" },
   },
   perfumes: {
     headlines: [
@@ -395,5 +443,11 @@ export const PRESETS: Record<StoreTypeId, Presets> = {
     ],
     payments: [...PAY_BASE, "EMBALAGEM PARA PRESENTE"],
     topPicks: { title: "OS PERFUMES MAIS PEDIDOS", labels: ["AMADEIRADO", "CÍTRICO", "FLORAL"], pill: "100% ORIGINAIS" },
+    table: { title: "DECANTS E FRASCOS", rows: "Decant 5ml | R$ 39\nDecant 10ml | R$ 69\nFrasco 50ml | R$ 499\nFrasco 100ml | R$ 899" },
+    tips: { title: "DICA DE FIXAÇÃO", items: "Aplique no pulso e pescoço\nHidrate a pele antes\nNão esfregue os pulsos" },
+    backstage: { title: "BASTIDORES", text: "Preparando seus decants com perfumes 100% originais", chips: "Original\nLacrado\nCom nota" },
+    poll: { question: "Qual estilo de perfume?", a: "Amadeirado", b: "Cítrico" },
+    ask: "Qual perfume você procura?",
+    kit: { title: "KIT DESCOBERTA", badge: "3 DECANTS\n10ML" },
   },
 };
