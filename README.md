@@ -5,7 +5,7 @@ Web app para lojistas criarem **stories e posts de oferta** em segundos: carrega
 ## O que tem
 
 - **Tipos de loja** (painel muda conforme a escolha): Loja de iPhones, Xiaomi, Celulares, Assistência técnica, Roupas, Ótica/Óculos e Perfumaria — cada um com campos de produto, frases, selos, botões e hashtags próprios.
-- **16 modelos prontos** (gerais + exclusivos por nicho). Os textos se preenchem com os dados do produto (preço, “DE/POR”, parcelamento calculado, desconto).
+- **Até 40 modelos prontos por loja** (gerais + exclusivos por nicho). Os textos se preenchem com os dados do produto (preço, “DE/POR”, parcelamento calculado, desconto).
 - **Editor**: arrastar, redimensionar, girar, editar texto, cores, fontes, camadas, duplicar, desfazer/refazer. Elementos: título, texto, preço (bloco, etiqueta, pílula, círculo), selo, faixa/fita, botão, lista, emoji, logo e PNGs próprios.
 - **Formatos**: Story 9:16, Post 4:5 e 1:1 — salva em 1080px (JPG/PNG), um ou Story+Post de uma vez. No celular abre o compartilhar (Instagram / salvar na galeria).
 - **Skins**: Black Friday, Natal, Dia das Mães, Namorados, Pais, Consumidor, Páscoa e Crianças (+ “Dia a dia”), cada uma com várias gamas de cor, enfeites e selo da data. Opção de usar a **paleta extraída da logo**.

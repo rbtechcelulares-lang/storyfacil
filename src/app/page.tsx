@@ -83,7 +83,7 @@ function PhoneMock({
 }
 
 const FEATURES = [
-  { icon: LayoutTemplate, title: "25 modelos por nicho", text: "Stories e posts pré-organizados. Escolheu, a foto entra e os textos já vêm preenchidos." },
+  { icon: LayoutTemplate, title: "40 modelos por nicho", text: "Stories e posts pré-organizados. Escolheu, a foto entra e os textos já vêm preenchidos." },
   { icon: Wand2, title: "Gerar com IA", text: "Escreva a oferta do seu jeito: a IA entende, escolhe o modelo e organiza os stickers." },
   { icon: Hand, title: "Edita com os dedos", text: "Arraste, aumente e gire os stickers com dois dedos, igual no Instagram." },
   { icon: LayoutGrid, title: "Colagem de fotos", text: "Junte 2, 3, 4 ou 6 fotos do produto numa arte só." },
@@ -271,7 +271,7 @@ export default function Home() {
           )}
           <ul className="mx-auto mt-6 max-w-xs space-y-2.5 text-left text-[14.5px] text-zinc-700">
             {[
-              "25 modelos de story e post por nicho",
+              "40 modelos de story e post por nicho",
               "Gerar com IA + legenda com hashtags",
               "Skins das 8 principais datas do varejo",
               "Colagem com 2, 3, 4 ou 6 fotos",
