@@ -25,8 +25,13 @@ export function useDesignContext() {
   );
   const vars = useMemo(
     () =>
-      resolveVars(store, product, { storeName: settings.storeName, instagram: settings.instagram, whatsapp: settings.whatsapp, city: settings.city }, skin),
-    [store, product, settings.storeName, settings.instagram, settings.whatsapp, settings.city, skin],
+      resolveVars(
+        store,
+        product,
+        { storeName: settings.storeName, instagram: settings.instagram, whatsapp: settings.whatsapp, city: settings.city, pay: settings.installments },
+        skin,
+      ),
+    [store, product, settings.storeName, settings.instagram, settings.whatsapp, settings.city, settings.installments, skin],
   );
   return { design, store, skin, product, palette, vars, settings };
 }

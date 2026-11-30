@@ -1,3 +1,4 @@
+import { computeInstallment, type InstallmentSettings } from "./installments";
 import { formatMoney, parseMoney } from "./money";
 import type { Skin } from "./skins";
 import type { StoreType } from "./stores";
@@ -9,6 +10,8 @@ export type StoreInfo = {
   instagram?: string;
   whatsapp?: string;
   city?: string;
+  /** configuração de juros/parcelamento (Configurações) */
+  pay?: InstallmentSettings;
 };
 
 export function resolveVars(store: StoreType, product: ProductData, info: StoreInfo, skin: Skin): Record<string, string> {
@@ -25,9 +28,14 @@ export function resolveVars(store: StoreType, product: ProductData, info: StoreI
   v.preco = formatMoney(price);
   v.precoAntigo = old && (!price || old > price) ? formatMoney(old) : "";
   v.de = v.precoAntigo ? `DE ${v.precoAntigo}` : "";
-  v.parcelamento =
-    price && n > 1 ? `ou ${n}x de ${formatMoney(price / n, { cents: "always" })}${product.semJuros ? " sem juros" : ""}` : "";
-  v.parcelasCurto = price && n > 1 ? `${n}x de ${formatMoney(price / n, { cents: "always" })}` : "";
+  const inst = price
+    ? computeInstallment(price, n, info.pay, { noInterest: !!product.semJuros, manual: parseMoney(product.valorParcela) })
+    : null;
+  const parcela = inst ? formatMoney(inst.value, { cents: "always" }) : "";
+  v.valorParcela = parcela;
+  v.parcelamento = inst ? `ou ${n}x de ${parcela}${inst.interest ? "" : " sem juros"}` : "";
+  v.parcelasCurto = inst ? `${n}x de ${parcela}` : "";
+  v.totalPrazo = inst ? formatMoney(inst.total, { cents: "always" }) : "";
   v.desconto = price && old && old > price ? `-${Math.round((1 - price / old) * 100)}%` : "";
   v.loja = info.storeName ?? "";
   v.instagram = info.instagram ? `@${info.instagram.replace(/^@/, "")}` : "";
@@ -35,7 +43,7 @@ export function resolveVars(store: StoreType, product: ProductData, info: StoreI
   v.cidade = info.city ?? "";
   v.data = skin.id === "padrao" ? "" : skin.seal;
   v.descontoOff = v.desconto ? `${v.desconto}\nOFF` : "OFERTA\nEXCLUSIVA";
-  v.jurosTxt = product.semJuros ? "SEM JUROS" : "NO CARTÃO";
+  v.jurosTxt = inst && !inst.interest ? "SEM JUROS" : "NO CARTÃO";
   return v;
 }
 

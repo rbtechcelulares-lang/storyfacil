@@ -9,6 +9,8 @@ import { Logo } from "@/components/brand/Logo";
 import { Button, Chip, Input, Label, Section, Slider, Toggle } from "@/components/ui";
 import { signOut, useUser } from "@/lib/auth-client";
 import { extractPaletteFromImage, type Palette, type PaletteToken } from "@/lib/colors";
+import { computeInstallment, DEFAULT_TABLE, type InstallmentMode, type InstallmentSettings } from "@/lib/installments";
+import { formatMoney } from "@/lib/money";
 import { fileToDataURL } from "@/lib/image";
 import { getStore } from "@/lib/stores";
 import { useAssets } from "@/store/assets";
@@ -165,6 +167,11 @@ export default function SettingsPage() {
           </Section>
         </div>
 
+        {/* PARCELAMENTO */}
+        <div id="parcelamento" className="scroll-mt-20 rounded-3xl border border-zinc-200 bg-white p-5">
+          <InstallmentSettingsCard />
+        </div>
+
         {/* LOJA */}
         <div className="rounded-3xl border border-zinc-200 bg-white p-5">
           <Section
@@ -220,5 +227,114 @@ export default function SettingsPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+function PctInput({ value, onChange, className }: { value: number; onChange: (v: number) => void; className?: string }) {
+  const [text, setText] = useState(String(value).replace(".", ","));
+  return (
+    <div className={clsx("relative", className)}>
+      <Input
+        inputMode="decimal"
+        value={text}
+        onChange={(e) => {
+          const t = e.target.value.replace(/[^\d,.]/g, "");
+          setText(t);
+          const n = Number(t.replace(",", "."));
+          if (Number.isFinite(n)) onChange(n);
+        }}
+        className="pr-8 text-right"
+      />
+      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-zinc-400">%</span>
+    </div>
+  );
+}
+
+function InstallmentSettingsCard() {
+  const pay = useSettings((s) => s.installments);
+  const set = useSettings((s) => s.set);
+  const up = (patch: Partial<InstallmentSettings>) => set({ installments: { ...pay, ...patch } });
+  const example = 1000;
+  return (
+    <Section title="Parcelamento e juros">
+      <p className="text-[13px] text-zinc-500">Define como o app calcula o valor das parcelas em todas as artes. Em cada produto dá para marcar “sem juros” ou digitar a parcela na mão.</p>
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            ["sem", "Sem juros"],
+            ["mensal", "Juros ao mês"],
+            ["tabela", "Tabela da maquininha"],
+          ] as [InstallmentMode, string][]
+        ).map(([v, l]) => (
+          <Chip key={v} active={pay.mode === v} onClick={() => up({ mode: v })}>
+            {l}
+          </Chip>
+        ))}
+      </div>
+
+      {pay.mode === "mensal" && (
+        <div className="max-w-[200px]">
+          <Label hint="ex: 2,99">Taxa de juros ao mês</Label>
+          <PctInput key="mensal" value={pay.monthlyRate} onChange={(monthlyRate) => up({ monthlyRate })} />
+        </div>
+      )}
+
+      {pay.mode === "tabela" && (
+        <div>
+          <Label hint="acréscimo total sobre o preço">Taxa por número de parcelas</Label>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => (
+              <label key={n} className="block">
+                <span className="mb-1 block text-[12px] font-bold text-zinc-500">{n}x</span>
+                <PctInput
+                  key={`t${n}`}
+                  value={pay.table[n] ?? 0}
+                  onChange={(v) => {
+                    const table = [...pay.table];
+                    table[n] = v;
+                    up({ table });
+                  }}
+                />
+              </label>
+            ))}
+          </div>
+          <button className="mt-2 text-[12px] font-semibold text-zinc-500 underline" onClick={() => up({ table: DEFAULT_TABLE })}>
+            Restaurar taxas sugeridas
+          </button>
+        </div>
+      )}
+
+      {pay.mode !== "sem" && (
+        <div>
+          <Label>Sem juros até</Label>
+          <div className="flex flex-wrap gap-2">
+            {[1, 2, 3, 4, 5, 6, 10, 12].map((n) => (
+              <Chip key={n} active={(pay.freeUpTo || 1) === n} onClick={() => up({ freeUpTo: n })}>
+                {n === 1 ? "Nenhuma" : `${n}x`}
+              </Chip>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="rounded-2xl bg-zinc-50 p-3">
+        <div className="mb-1.5 text-[12px] font-bold uppercase tracking-wider text-zinc-400">Simulação com {formatMoney(example)}</div>
+        <div className="grid grid-cols-1 gap-y-1 text-[13.5px] sm:grid-cols-2 sm:gap-x-6">
+          {[2, 3, 6, 10, 12].map((n) => {
+            const r = computeInstallment(example, n, pay)!;
+            return (
+              <div key={n} className="flex justify-between gap-2">
+                <span className="whitespace-nowrap font-semibold text-zinc-700">
+                  {n}x de {formatMoney(r.value, { cents: "always" })}
+                </span>
+                <span className={clsx("whitespace-nowrap", r.interest ? "text-zinc-400" : "font-semibold text-emerald-600")}>
+                  {r.interest ? `total ${formatMoney(r.total, { cents: "always" })}` : "sem juros"}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </Section>
   );
 }

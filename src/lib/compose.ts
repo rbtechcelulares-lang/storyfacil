@@ -41,7 +41,7 @@ export type ComposePlan = {
   provider?: string;
 };
 
-export const COMMERCIAL_KEYS = ["preco", "precoAntigo", "parcelas", "semJuros"];
+export const COMMERCIAL_KEYS = ["preco", "precoAntigo", "parcelas", "valorParcela", "semJuros"];
 
 export function buildComposePrompt(r: ComposeRequest): string {
   const fieldList = [
@@ -49,6 +49,7 @@ export function buildComposePrompt(r: ComposeRequest): string {
     `"preco" (preço à vista, só o número, ex: 2499 ou 2.499,90)`,
     `"precoAntigo" (preço "de", só se houver)`,
     `"parcelas" (número de parcelas, ex: 12)`,
+    `"valorParcela" (valor de cada parcela, só se o lojista informou, ex: 299,90)`,
     `"semJuros" ("1" se for sem juros, senão "")`,
   ].join(", ");
   const current = Object.entries(r.product)
@@ -154,12 +155,14 @@ export function extractFromText(text: string, store: StoreType): Record<string, 
   const t = text.replace(/\s+/g, " ").trim();
   const parcelas = t.match(/(\d{1,2})\s*x/i);
   if (parcelas) out.parcelas = parcelas[1];
+  const valorParcela = t.match(/\d{1,2}\s*x\s*(?:de\s*)?R?\$?\s*([\d.]+(?:,\d{1,2})?)/i);
+  if (valorParcela) out.valorParcela = valorParcela[1];
   if (/sem juros/i.test(t)) out.semJuros = "1";
   const de = t.match(/de\s*R?\$?\s*([\d.]+(?:,\d{1,2})?)\s*(?:por|→|->)/i);
   if (de) out.precoAntigo = de[1];
   const money = [...t.matchAll(/R\$\s*([\d.]+(?:,\d{1,2})?)|(?:por|apenas|só)\s*([\d.]+(?:,\d{1,2})?)/gi)].map((m) => m[1] ?? m[2]);
   const candidates = money.length ? money : [...t.matchAll(/\b(\d{1,3}(?:\.\d{3})+(?:,\d{2})?|\d{3,5}(?:,\d{2})?)\b/g)].map((m) => m[1]);
-  const price = candidates.filter((c) => c !== out.precoAntigo).pop();
+  const price = candidates.filter((c) => c !== out.precoAntigo && c !== out.valorParcela).pop();
   if (price && (parseMoney(price) ?? 0) >= 10) out.preco = price;
   const parts = t
     .split(/[,;|\n]| - | – /)

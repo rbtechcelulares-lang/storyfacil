@@ -154,7 +154,7 @@ export function applyPlan(plan: ComposePlan, store: StoreType) {
   if (plan.product && Object.keys(plan.product).length) {
     editor.resetProduct(store.id);
     // começa vazio (não mistura com o exemplo) e preenche com o que a IA entendeu
-    for (const f of [...store.fields.map((x) => x.key), "preco", "precoAntigo", "parcelas", "semJuros"]) {
+    for (const f of [...store.fields.map((x) => x.key), "preco", "precoAntigo", "parcelas", "valorParcela", "semJuros"]) {
       useEditor.getState().setProduct(store.id, f, plan.product[f] ?? "");
     }
   }
@@ -227,7 +227,7 @@ function stagePropsNow(store: StoreType): StageProps {
   const vars = resolveVars(
     store,
     productFor(useEditor.getState().products, store),
-    { storeName: settings.storeName, instagram: settings.instagram, whatsapp: settings.whatsapp, city: settings.city },
+    { storeName: settings.storeName, instagram: settings.instagram, whatsapp: settings.whatsapp, city: settings.city, pay: settings.installments },
     skin,
   );
   return {
