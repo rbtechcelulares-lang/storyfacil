@@ -17,6 +17,8 @@ export type Presets = {
   notifies: [string, string][];
   /** pagamento e entrega */
   payments: string[];
+  /** modelo "Mais Pedidos": título, nome de cada foto e pílula de rodapé */
+  topPicks: { title: string; labels: [string, string, string]; pill: string };
 };
 
 const PAY_BASE = ["PIX COM DESCONTO", "ATÉ 12X NO CARTÃO", "FRETE GRÁTIS", "ENTREGA EM MÃOS", "RETIRADA NA LOJA", "ACEITAMOS CARTÃO"];
@@ -78,6 +80,7 @@ export const PRESETS: Record<StoreTypeId, Presets> = {
       ["Avaliação do seu usado ✅", "Traga seu iPhone e use como parte do pagamento."],
     ],
     payments: [...PAY_BASE, "ACEITAMOS SEU IPHONE NA TROCA"],
+    topPicks: { title: "OS MODELOS MAIS PEDIDOS", labels: ["IPHONE 13", "IPHONE 14", "IPHONE 15"], pill: "GARANTIA 6 MESES" },
   },
   xiaomi: {
     headlines: [
@@ -130,6 +133,7 @@ export const PRESETS: Record<StoreTypeId, Presets> = {
       ["Global com garantia ✅", "Play Store, português e nota fiscal."],
     ],
     payments: PAY_BASE,
+    topPicks: { title: "OS MODELOS MAIS PEDIDOS", labels: ["REDMI 13", "POCO X6", "NOTE 13 PRO"], pill: "VERSÃO GLOBAL" },
   },
   celulares: {
     headlines: [
@@ -180,6 +184,7 @@ export const PRESETS: Record<StoreTypeId, Presets> = {
       ["Oferta da semana 🔥", "{titulo} com {garantia}. Toque para garantir."],
     ],
     payments: [...PAY_BASE, "ACEITAMOS SEU USADO"],
+    topPicks: { title: "OS MODELOS MAIS PEDIDOS", labels: ["GALAXY A55", "MOTO G85", "REDMI NOTE 13"], pill: "GARANTIA DE 1 ANO" },
   },
   assistencia: {
     headlines: [
@@ -232,6 +237,7 @@ export const PRESETS: Record<StoreTypeId, Presets> = {
       ["Orçamento grátis 🔧", "Manda foto do aparelho no WhatsApp e receba na hora."],
     ],
     payments: ["PIX COM DESCONTO", "ATÉ 6X NO CARTÃO", "BUSCAMOS E ENTREGAMOS", "ORÇAMENTO GRÁTIS", "ACEITAMOS CARTÃO"],
+    topPicks: { title: "OS SERVIÇOS MAIS PEDIDOS", labels: ["TROCA DE TELA", "BATERIA", "CONECTOR"], pill: "GARANTIA 90 DIAS" },
   },
   roupas: {
     headlines: [
@@ -285,6 +291,7 @@ export const PRESETS: Record<StoreTypeId, Presets> = {
       ["Look do dia ✨", "{titulo} • {tamanhos} • {cores}"],
     ],
     payments: [...PAY_BASE, "TROCA FÁCIL", "PROVA EM CASA"],
+    topPicks: { title: "OS LOOKS MAIS PEDIDOS", labels: ["VESTIDO", "CONJUNTO", "CROPPED"], pill: "DO P AO GG" },
   },
   oculos: {
     headlines: [
@@ -335,6 +342,7 @@ export const PRESETS: Record<StoreTypeId, Presets> = {
       ["Exame de vista grátis 👀", "Agende o seu e ganhe desconto nas lentes."],
     ],
     payments: [...PAY_BASE, "PARCELE SEM JUROS"],
+    topPicks: { title: "OS MODELOS MAIS PEDIDOS", labels: ["AVIADOR", "QUADRADO", "REDONDO"], pill: "LENTES UV400" },
   },
   perfumes: {
     headlines: [
@@ -386,5 +394,6 @@ export const PRESETS: Record<StoreTypeId, Presets> = {
       ["Últimas unidades 🔥", "{titulo} original com nota fiscal."],
     ],
     payments: [...PAY_BASE, "EMBALAGEM PARA PRESENTE"],
+    topPicks: { title: "OS PERFUMES MAIS PEDIDOS", labels: ["AMADEIRADO", "CÍTRICO", "FLORAL"], pill: "100% ORIGINAIS" },
   },
 };

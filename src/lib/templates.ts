@@ -180,6 +180,26 @@ export const TEMPLATES: Template[] = [
     ],
   },
   {
+    id: "maispedidos",
+    name: "Mais Pedidos",
+    description: "Colagem de 3 com o nome de cada modelo",
+    stores: "all",
+    layout: "cover",
+    bg: "dark",
+    shade: 0.12,
+    collage: 3,
+    build: (s) => {
+      const t = s.phrases.topPicks;
+      return [
+        headline({ text: t.title, font: "montserrat", size: 62, style: "box", bg: "#0B0B0F", color: "#FFE94D", uppercase: true }, at([0.5, 0.066, 1], [0.5, 0.06, 0.88])),
+        headline({ text: t.labels[0], font: "inter", size: 74, style: "neon", color: "#E9F25A", uppercase: true }, at([0.69, 0.51, 1], [0.7, 0.505, 0.85])),
+        headline({ text: t.labels[1], font: "inter", size: 56, style: "neon", color: "#E9F25A", uppercase: true }, at([0.25, 0.625, 1], [0.25, 0.625, 0.85])),
+        headline({ text: t.labels[2], font: "inter", size: 56, style: "neon", color: "#E9F25A", uppercase: true }, at([0.75, 0.625, 1], [0.75, 0.625, 0.85])),
+        badge({ text: t.pill, shape: "pill", bg: "#16161C" }, at([0.5, 0.875, 1.3], [0.5, 0.93, 1.05])),
+      ];
+    },
+  },
+  {
     id: "pix",
     name: "Preço no Pix",
     description: "Preço gigante em degradê + selo Pix",

@@ -76,7 +76,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
     hashtags: ["iphone", "iphoneseminovo", "iphonenovo", "iphonebarato", "lojadeiphone", "apple", "iphonecomgarantia", "seminovos", "celular", "smartphone"],
     aiContext: "loja especializada em iPhones novos e seminovos, com garantia e parcelamento",
     palette: { primary: "#111114", secondary: "#2C2C30", accent: "#2F8CFF", dark: "#0B0B0F", light: "#FFFFFF" },
-    featured: ["tech", "notificacao", "pix", "seminovo", "parcelado", "conversa", "ficha"],
+    featured: ["maispedidos", "tech", "notificacao", "pix", "seminovo", "parcelado", "conversa", "ficha"],
   },
   xiaomi: {
     id: "xiaomi",
@@ -109,7 +109,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
     hashtags: ["xiaomi", "redmi", "poco", "redminote", "xiaomibrasil", "celularxiaomi", "versaoglobal", "smartphone", "celular", "ofertas"],
     aiContext: "loja especializada em celulares Xiaomi, Redmi e Poco, versão global com garantia",
     palette: { primary: "#FF6900", secondary: "#1A1A1A", accent: "#FFD000", dark: "#111111", light: "#FFFFFF" },
-    featured: ["tech", "global", "pix", "notificacao", "parcelado", "contagem", "ficha"],
+    featured: ["tech", "maispedidos", "global", "pix", "notificacao", "parcelado", "contagem", "ficha"],
   },
   celulares: {
     id: "celulares",
@@ -142,7 +142,7 @@ export const STORE_TYPES: Record<StoreTypeId, StoreType> = {
     hashtags: ["celular", "smartphone", "celularbarato", "lojadecelular", "samsung", "motorola", "iphone", "xiaomi", "ofertas", "promocao"],
     aiContext: "loja de celulares e smartphones de várias marcas, novos e seminovos",
     palette: { primary: "#2563EB", secondary: "#0B1220", accent: "#FACC15", dark: "#0B1220", light: "#FFFFFF" },
-    featured: ["tech", "pix", "notificacao", "parcelado", "conversa", "contagem", "ficha"],
+    featured: ["maispedidos", "tech", "pix", "notificacao", "parcelado", "conversa", "contagem", "ficha"],
   },
   assistencia: {
     id: "assistencia",
