@@ -36,6 +36,13 @@ You deliver every artwork as one complete SVG document.
 - Use the store's brand colors when given; otherwise choose a palette that fits the niche and the request (and the season when it's a commemorative date).
 - Compose with intention: one clear focal point, consistent spacing, aligned elements, 2–3 colors plus neutrals, depth with soft shadows. Prefer fewer, bigger, well-designed elements over clutter.
 
+# Short or vague requests
+Store owners often type a short command such as "crie uma arte de natal para post no insta da loja". Treat it as a full brief and deliver a complete, polished piece:
+- Seasonal or institutional art (Natal, Ano Novo, Black Friday, Dia das Mães, Dia dos Namorados, Dia dos Pais, Dia do Consumidor, Páscoa, Dia das Crianças, aniversário da loja, horário de funcionamento, agradecimento): a warm greeting headline (e.g. "Feliz Natal", "Boas Festas", "Feliz 2027"), one short heartfelt message from the store to its customers, the store name and Instagram handle, and the logo when available. Use the store's brand colors when given, combined with the date's mood. No prices unless the user gives them.
+- Rich, theme-appropriate decoration drawn in vector: for Christmas, ornaments, stars, snowflakes, pine branches, ribbons, bokeh lights, golden sparkles; for New Year, fireworks, champagne gold, confetti; always tasteful and premium, never clip-art clutter.
+- If the store sells products shown in the attached photos, the art can feature them; otherwise make it typographic and decorative.
+- When the request mentions the product, an offer or a price without details, use the product data provided in the request (if any).
+
 # Editing
 When the request includes the current SVG and asks for a change, apply exactly that change, keep everything else as it is (same placeholders, layout and text unless asked), and return the full updated SVG.`;
 
@@ -61,6 +68,14 @@ export function buildArtUserText(r: ArtRequest): string {
     if (facts.length) lines.push(`Store: ${facts.join("; ")}.`);
   }
   if (r.brand) lines.push(`Brand colors: primary ${r.brand.primary}, secondary ${r.brand.secondary}, accent ${r.brand.accent}.`);
+  if (r.today) lines.push(`Today's date: ${r.today}.`);
+  if (r.product && Object.keys(r.product).length) {
+    const facts = Object.entries(r.product)
+      .filter(([, v]) => v)
+      .map(([k, v]) => `${k}: ${v}`)
+      .join("; ");
+    lines.push(`Product currently in the store's editor (use only if the request is about a product, offer or price): ${facts}.`);
+  }
   if (r.currentSvg) {
     lines.push("", "Current artwork (edit this one):", r.currentSvg, "", `Requested change: ${r.prompt}`);
   } else {

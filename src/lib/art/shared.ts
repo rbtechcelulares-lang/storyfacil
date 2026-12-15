@@ -36,7 +36,20 @@ export type ArtRequest = {
   /** contexto da loja */
   store?: { type?: string; context?: string; name?: string; instagram?: string; whatsapp?: string; city?: string };
   brand?: { primary: string; secondary: string; accent: string } | null;
+  /** data de hoje (dd/mm/aaaa), para a IA saber a época do ano */
+  today?: string;
+  /** produto que está no editor (só é usado se o pedido falar de produto/oferta) */
+  product?: Record<string, string>;
 };
+
+/** Descobre o formato pelo texto do pedido ("post", "story", "quadrado"). */
+export function detectFormat(text: string): ArtFormat | null {
+  const t = text.toLowerCase();
+  if (/\bstor(y|ies|ie|is)\b|\bstori/.test(t)) return "story";
+  if (/quadrad|1:1|1x1/.test(t)) return "square";
+  if (/\bpost\b|\bposts\b|\bpos\b|\bfeed\b|\bpostagem|\bpublica[çc][aã]o/.test(t)) return "post";
+  return null;
+}
 
 /** Marcador enviado no fim do stream quando algo deu errado */
 export const ART_ERROR_MARK = "\n<<<ERRO>>>";

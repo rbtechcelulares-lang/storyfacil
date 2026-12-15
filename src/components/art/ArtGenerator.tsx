@@ -8,7 +8,12 @@ import { useEffect, useRef, useState } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { fileToDataURL } from "@/lib/image";
 import { finalizeSvg, rasterize, saveImage, svgToBlobUrl, thumbFromDataUrl } from "@/lib/art/render";
-import { ART_ERROR_MARK, ART_SIZES, extractSvg, type ArtFormat, type ArtRequest } from "@/lib/art/shared";
+import { ART_ERROR_MARK, ART_SIZES, detectFormat, extractSvg, type ArtFormat, type ArtRequest } from "@/lib/art/shared";
+import { upcomingSkins } from "@/lib/skins";
+import { COMMERCIAL_FIELDS } from "@/lib/stores";
+import { resolveVars } from "@/lib/vars";
+import { getSkin } from "@/lib/skins";
+import { productFor, useEditor } from "@/store/editor";
 import { getStore } from "@/lib/stores";
 import type { StoreTypeId } from "@/lib/types";
 import { useAssets } from "@/store/assets";
@@ -54,6 +59,41 @@ const EXAMPLES: Record<StoreTypeId, string[]> = {
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
+type Quick = { label: string; prompt: string };
+
+/** Atalhos de um toque: próximas datas comemorativas + pedidos do dia a dia. */
+function quickCommands(): Quick[] {
+  const now = new Date();
+  const out: Quick[] = [];
+  const m = now.getMonth();
+  const d = now.getDate();
+  const seasonal = upcomingSkins(now)
+    .filter((u) => u.days <= 45)
+    .map((u) => ({
+      label: `${u.skin.emoji} ${u.skin.name}`,
+      prompt:
+        u.skin.id === "natal"
+          ? "Crie uma arte de Natal para post no Instagram da loja, com uma mensagem de boas festas para os clientes"
+          : `Crie uma arte de ${u.skin.name} para post no Instagram da loja`,
+    }));
+  out.push(...seasonal);
+  // Ano Novo: de dezembro até 5 de janeiro
+  if (m === 11 || (m === 0 && d <= 5)) {
+    const year = m === 11 ? now.getFullYear() + 1 : now.getFullYear();
+    out.splice(Math.min(1, out.length), 0, {
+      label: "🎆 Ano Novo",
+      prompt: `Crie uma arte de Feliz ${year} para post no Instagram da loja, agradecendo os clientes pelo ano`,
+    });
+  }
+  out.push(
+    { label: "📢 Promoção da semana", prompt: "Crie um story de promoção da semana com o produto em destaque, preço e parcelamento" },
+    { label: "✨ Chegaram novidades", prompt: "Crie um story anunciando que chegaram novidades na loja, chamando para o direct" },
+    { label: "💖 Obrigado, clientes", prompt: "Crie um post de agradecimento aos clientes da loja" },
+    { label: "🕘 Horário da loja", prompt: "Crie um post com o horário de funcionamento: segunda a sexta das 9h às 19h e sábado das 9h às 14h" },
+  );
+  return out;
+}
+
 export function ArtGenerator() {
   const settings = useSettings();
   const store = getStore(settings.storeType);
@@ -77,6 +117,7 @@ export function ArtGenerator() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const active = versions.find((v) => v.id === activeId) ?? null;
+  const [quick] = useState(quickCommands);
   const editing = !!active && !fresh;
 
   // carrega histórico e fotos salvas neste aparelho
@@ -134,6 +175,10 @@ export function ArtGenerator() {
   const generate = async (text?: string) => {
     const p = (text ?? prompt).trim();
     if (!p || busy) return;
+    // "post", "story", "quadrado" no texto escolhem o formato sozinhos
+    const detected = editing ? null : detectFormat(p);
+    const fmtToUse: ArtFormat = editing ? active!.format : (detected ?? format);
+    if (detected) setFormat(detected);
     setError("");
     setBusy("thinking");
     setChars(0);
@@ -141,7 +186,9 @@ export function ArtGenerator() {
       const thumbs = await Promise.all(photos.map((ph) => thumbFromDataUrl(ph, 640)));
       const body: ArtRequest = {
         prompt: p,
-        format: editing ? active!.format : format,
+        format: fmtToUse,
+        today: new Date().toLocaleDateString("pt-BR"),
+        product: productFacts(),
         currentSvg: editing ? active!.svg : undefined,
         photos: thumbs,
         hasLogo: useLogo && !!logo,
@@ -189,6 +236,18 @@ export function ArtGenerator() {
     } finally {
       setBusy(null);
     }
+  };
+
+  /** dados do produto que está no editor (com rótulos que a IA entende) */
+  const productFacts = () => {
+    const data = productFor(useEditor.getState().products, store);
+    const vars = resolveVars(store, data, { storeName: settings.storeName, pay: settings.installments }, getSkin("padrao"));
+    const out: Record<string, string> = {};
+    for (const f of store.fields) if (data[f.key]) out[f.label] = data[f.key];
+    if (vars.preco) out[COMMERCIAL_FIELDS[0].label] = vars.preco;
+    if (vars.precoAntigo) out["Preço antigo"] = vars.precoAntigo;
+    if (vars.parcelasCurto) out["Parcelamento"] = vars.parcelasCurto + (vars.jurosTxt === "SEM JUROS" ? " sem juros" : "");
+    return out;
   };
 
   const download = async () => {
@@ -375,6 +434,20 @@ export function ArtGenerator() {
             )}
           </div>
 
+          {!editing && !busy && (
+            <div className="no-scrollbar -mx-3 mb-2 flex gap-1.5 overflow-x-auto px-3">
+              {quick.map((q) => (
+                <button
+                  key={q.label}
+                  onClick={() => generate(q.prompt)}
+                  className="h-8 shrink-0 rounded-full border border-zinc-200 bg-white px-3 text-[12.5px] font-bold text-zinc-700 transition hover:border-pink-300 active:scale-95"
+                >
+                  {q.label}
+                </button>
+              ))}
+            </div>
+          )}
+
           {editing && (
             <div className="mb-1.5 flex items-center gap-2 text-[12px] text-zinc-500">
               <RotateCcw size={13} /> Ajustando a arte selecionada
@@ -400,7 +473,7 @@ export function ArtGenerator() {
                   generate();
                 }
               }}
-              placeholder={editing ? "Peça um ajuste: ex. “muda o fundo para vermelho”" : "Descreva a arte que você quer…"}
+              placeholder={editing ? "Peça um ajuste: “fundo vermelho”" : "Ex.: arte de Natal para post da loja"}
               className="max-h-36 min-h-[40px] flex-1 resize-none bg-transparent px-2.5 py-2 text-[15px] outline-none placeholder:text-zinc-400"
               disabled={!!busy}
             />
