@@ -133,6 +133,16 @@ export default function Editor() {
         <IconButton label="Refazer" onClick={redo} disabled={!canRedo} className="hidden sm:inline-flex">
           <Redo2 size={19} />
         </IconButton>
+        <Link
+          href="/gerador"
+          aria-label="Gerador de Artes com IA"
+          className="hidden h-10 items-center gap-1.5 rounded-xl px-3 text-[13px] font-bold text-zinc-700 hover:bg-zinc-100 sm:inline-flex"
+        >
+          <Wand2 size={17} className="text-pink-600" /> Gerador IA
+        </Link>
+        <Link href="/gerador" aria-label="Gerador de Artes com IA" className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-pink-600 hover:bg-zinc-100 sm:hidden">
+          <Wand2 size={19} />
+        </Link>
         <Link href="/app/configuracoes" aria-label="Configurações" className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-zinc-700 hover:bg-zinc-100">
           <Settings size={19} />
         </Link>

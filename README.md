@@ -17,6 +17,15 @@ Web app para lojistas criarem **stories e posts de oferta** em segundos: carrega
 
 A página inicial (`/`) é a página de vendas, com um **teste grátis embutido**: o visitante escolhe o tipo de loja, coloca a foto dele, digita nome e preço, escolhe um dos modelos em alta e baixa o story de teste (com a marquinha "feito com EasyPost"). Preço padrão: **R$ 17,90 vitalício** (mude com `NEXT_PUBLIC_PRECO`). Os botões de compra usam `NEXT_PUBLIC_KIWIFY_CHECKOUT_URL`.
 
+## Gerador de Artes (IA do Claude)
+
+Em `/gerador` (ou no subdomínio `gerador.seudominio.com.br`) o lojista descreve a arte, anexa fotos do produto se quiser, e o Claude desenha o story/post inteiro (fundo, tipografia, selos, preço) como SVG. Depois é só pedir ajustes ("muda o fundo para vermelho"). A arte é salva em PNG 1080px.
+
+- Variáveis: `ANTHROPIC_API_KEY` (obrigatória, em console.anthropic.com → API Keys), `ART_MODEL` (padrão `claude-opus-5-5`), `ART_EFFORT` (padrão `medium`), `ART_DAILY_LIMIT` (padrão 15 artes por pessoa por dia).
+- Custo aproximado com Claude Opus 5.5: US$ 0,15 a 0,30 por arte (o SVG é longo). Com `ART_MODEL=claude-sonnet-5-5` cai mais ou menos pela metade.
+- Rode o trecho `art_usage` de `supabase/schema.sql` para o limite diário valer entre servidores.
+- **Subdomínio:** na Vercel, Settings → Domains → adicione `gerador.seudominio.com.br` e crie no seu DNS um registro CNAME `gerador` → `cname.vercel-dns.com`. O app abre o gerador direto nesse endereço (subdomínios aceitos: `ART_SUBDOMAINS`, padrão `gerador,artes,ia`).
+
 ## Rodar localmente
 
 ```bash

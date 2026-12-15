@@ -25,6 +25,8 @@ function LoginInner() {
   const router = useRouter();
   const params = useSearchParams();
   const [mode, setMode] = useState<Mode>("entrar");
+  const nextParam = params.get("next") ?? "";
+  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/app";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -43,7 +45,7 @@ function LoginInner() {
 
     if (!SUPABASE_ENABLED) {
       setDemoUser(mail);
-      router.push("/app");
+      router.push(next);
       return;
     }
 
@@ -77,7 +79,7 @@ function LoginInner() {
         });
         return;
       }
-      router.push("/app");
+      router.push(next);
       router.refresh();
     } catch (err) {
       setMsg({ type: "error", text: (err as Error).message });

@@ -25,18 +25,41 @@ async function buyerActive(email: string) {
   }
 }
 
-/** Protege /app: precisa estar logado (Supabase) e ter compra ativa. */
-export async function proxy(request: NextRequest) {
-  // sem Supabase configurado = modo demonstração (o próprio app cuida do login local)
-  if (!URL_ || !ANON) return NextResponse.next();
+/** Subdomínios do Gerador de Artes (ex.: gerador.seudominio.com.br). Configure com ART_SUBDOMAINS. */
+const ART_SUBDOMAINS = (process.env.ART_SUBDOMAINS || "gerador,artes,ia")
+  .split(",")
+  .map((s) => s.trim().toLowerCase())
+  .filter(Boolean);
 
-  let response = NextResponse.next({ request });
+function isArtHost(host: string | null) {
+  const h = (host ?? "").toLowerCase();
+  return ART_SUBDOMAINS.some((sub) => h.startsWith(`${sub}.`));
+}
+
+/**
+ * - No subdomínio do gerador, a página inicial abre o Gerador de Artes.
+ * - Protege /app e /gerador: precisa estar logado (Supabase) e ter compra ativa.
+ */
+export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const artHost = isArtHost(request.headers.get("host"));
+  const protectedPath = path.startsWith("/app") || path.startsWith("/gerador") || (artHost && path === "/");
+  if (!protectedPath) return NextResponse.next();
+
+  // no subdomínio do gerador, "/" mostra o gerador
+  const rewriteTo = artHost && path === "/" ? new URL("/gerador", request.url) : null;
+  const pass = () => (rewriteTo ? NextResponse.rewrite(rewriteTo, { request }) : NextResponse.next({ request }));
+
+  // sem Supabase configurado = modo demonstração (o próprio app cuida do login local)
+  if (!URL_ || !ANON) return pass();
+
+  let response = pass();
   const supabase = createServerClient(URL_, ANON, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list) => {
         list.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
+        response = pass();
         list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
     },
@@ -49,7 +72,7 @@ export async function proxy(request: NextRequest) {
   if (!user) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.search = "";
+    url.search = `?next=${encodeURIComponent(rewriteTo ? "/gerador" : path)}`;
     return NextResponse.redirect(url);
   }
 
@@ -64,5 +87,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/app/:path*"],
+  matcher: ["/", "/app/:path*", "/gerador/:path*"],
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { useUser } from "@/lib/auth-client";
@@ -8,11 +8,12 @@ import { useUser } from "@/lib/auth-client";
 /** No modo demonstração o login fica no navegador; com Supabase o proxy já protege a rota. */
 export function AuthGate({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { email, loading, demo } = useUser();
 
   useEffect(() => {
-    if (!loading && !email) router.replace("/login");
-  }, [loading, email, router]);
+    if (!loading && !email) router.replace(`/login?next=${encodeURIComponent(pathname || "/app")}`);
+  }, [loading, email, router, pathname]);
 
   if (loading || !email) {
     return (
