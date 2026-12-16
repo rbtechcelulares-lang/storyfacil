@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { canUseArtGenerator } from "@/lib/art/allow";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
@@ -39,6 +40,7 @@ function isArtHost(host: string | null) {
 /**
  * - No subdomínio do gerador, a página inicial abre o Gerador de Artes.
  * - Protege /app e /gerador: precisa estar logado (Supabase) e ter compra ativa.
+ * - /gerador só abre para a conta autorizada (veja src/lib/art/allow.ts).
  */
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -80,6 +82,15 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "?erro=acesso";
+    return NextResponse.redirect(url);
+  }
+
+  // o Gerador de Artes é exclusivo da conta autorizada; os demais vão para o editor
+  const wantsArt = path.startsWith("/gerador") || rewriteTo !== null;
+  if (wantsArt && !(await canUseArtGenerator(user.email))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/app";
+    url.search = "";
     return NextResponse.redirect(url);
   }
 

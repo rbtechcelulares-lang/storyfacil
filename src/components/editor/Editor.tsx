@@ -22,6 +22,8 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Logo, LogoMark } from "@/components/brand/Logo";
 import { Button, IconButton, Segmented } from "@/components/ui";
+import { useArtAccess } from "@/lib/art/useArtAccess";
+import { useUser } from "@/lib/auth-client";
 import { getTemplate } from "@/lib/templates";
 import { FORMATS, type FormatId } from "@/lib/types";
 import { useAssets } from "@/store/assets";
@@ -61,6 +63,8 @@ export default function Editor() {
   const [exportOpen, setExportOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const { email } = useUser();
+  const artAccess = useArtAccess(email);
   const initAssets = useAssets((s) => s.init);
   const storeType = useSettings((s) => s.storeType);
   const { store } = useDesignContext();
@@ -133,16 +137,20 @@ export default function Editor() {
         <IconButton label="Refazer" onClick={redo} disabled={!canRedo} className="hidden sm:inline-flex">
           <Redo2 size={19} />
         </IconButton>
-        <Link
-          href="/gerador"
-          aria-label="Gerador de Artes com IA"
-          className="hidden h-10 items-center gap-1.5 rounded-xl px-3 text-[13px] font-bold text-zinc-700 hover:bg-zinc-100 sm:inline-flex"
-        >
-          <Wand2 size={17} className="text-pink-600" /> Gerador IA
-        </Link>
-        <Link href="/gerador" aria-label="Gerador de Artes com IA" className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-pink-600 hover:bg-zinc-100 sm:hidden">
-          <Wand2 size={19} />
-        </Link>
+        {artAccess.allowed && (
+          <>
+            <Link
+              href="/gerador"
+              aria-label="Gerador de Artes com IA"
+              className="hidden h-10 items-center gap-1.5 rounded-xl px-3 text-[13px] font-bold text-zinc-700 hover:bg-zinc-100 sm:inline-flex"
+            >
+              <Wand2 size={17} className="text-pink-600" /> Gerador IA
+            </Link>
+            <Link href="/gerador" aria-label="Gerador de Artes com IA" className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-pink-600 hover:bg-zinc-100 sm:hidden">
+              <Wand2 size={19} />
+            </Link>
+          </>
+        )}
         <Link href="/app/configuracoes" aria-label="Configurações" className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-zinc-700 hover:bg-zinc-100">
           <Settings size={19} />
         </Link>

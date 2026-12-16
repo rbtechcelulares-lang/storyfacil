@@ -21,8 +21,9 @@ A página inicial (`/`) é a página de vendas, com um **teste grátis embutido*
 
 Em `/gerador` (ou no subdomínio `gerador.seudominio.com.br`) o lojista descreve a arte, anexa fotos do produto se quiser, e o Claude desenha o story/post inteiro (fundo, tipografia, selos, preço) como SVG. Depois é só pedir ajustes ("muda o fundo para vermelho"). A arte é salva em PNG 1080px.
 
+- **Acesso:** o gerador é exclusivo da conta da RB Tech; os outros clientes veem só o editor com modelos e presets (o botão "Gerador IA" nem aparece, e `/gerador` manda para `/app`). Para trocar ou liberar mais contas: `ART_ALLOWED_EMAILS=email1,email2`. Precisa do login real (Supabase) configurado; sem ele o gerador só abre rodando localmente.
 - Variáveis: `ANTHROPIC_API_KEY` (obrigatória, em console.anthropic.com → API Keys), `ART_MODEL` (padrão `claude-opus-5-5`), `ART_EFFORT` (padrão `medium`), `ART_DAILY_LIMIT` (padrão 15 artes por pessoa por dia).
-- Custo aproximado com Claude Opus 5.5: US$ 0,15 a 0,30 por arte (o SVG é longo). Com `ART_MODEL=claude-sonnet-5-5` cai mais ou menos pela metade.
+- Custo medido com Claude Opus 5.5 (esforço `medium`): cerca de US$ 0,40 e 3 minutos por arte (o SVG é longo). Com `ART_EFFORT=low` fica mais rápido e barato; com `ART_MODEL=claude-sonnet-5-5` cai mais ou menos pela metade.
 - Rode o trecho `art_usage` de `supabase/schema.sql` para o limite diário valer entre servidores.
 - **Subdomínio:** na Vercel, Settings → Domains → adicione `gerador.seudominio.com.br` e crie no seu DNS um registro CNAME `gerador` → `cname.vercel-dns.com`. O app abre o gerador direto nesse endereço (subdomínios aceitos: `ART_SUBDOMAINS`, padrão `gerador,artes,ia`).
 

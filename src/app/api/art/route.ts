@@ -3,8 +3,7 @@ import { NextResponse } from "next/server";
 import { ART_SYSTEM, buildArtUserText } from "@/lib/art/prompt";
 import { ART_ERROR_MARK, type ArtRequest } from "@/lib/art/shared";
 import { consumeArtCredit, DAILY_LIMIT } from "@/lib/art/usage";
-import { SUPABASE_ENABLED } from "@/lib/supabase/config";
-import { supabaseServer } from "@/lib/supabase/server";
+import { artGate } from "@/lib/art/gate";
 
 export const maxDuration = 300;
 
@@ -20,17 +19,12 @@ function imageBlock(dataUrl: string): Anthropic.Beta.BetaImageBlockParam | null 
 
 /** Gerador de Artes: o Claude desenha a arte inteira em SVG e o texto vem em streaming. */
 export async function POST(req: Request) {
+  // só a conta autorizada usa o gerador (e o e-mail serve para o limite diário)
+  const gate = await artGate();
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status });
+  const email = gate.email;
   if (!process.env.ANTHROPIC_API_KEY) {
     return NextResponse.json({ error: "Gerador indisponível: configure a ANTHROPIC_API_KEY na Vercel." }, { status: 503 });
-  }
-
-  // quem está pedindo (para o limite diário)
-  let email: string | null = null;
-  if (SUPABASE_ENABLED) {
-    const supabase = await supabaseServer();
-    const { data } = (await supabase?.auth.getUser()) ?? { data: { user: null } };
-    if (!data.user) return NextResponse.json({ error: "Faça login para usar o gerador." }, { status: 401 });
-    email = data.user.email ?? null;
   }
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   const body = (await req.json().catch(() => null)) as ArtRequest | null;
